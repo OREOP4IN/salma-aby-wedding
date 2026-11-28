@@ -6,6 +6,49 @@ Built with **Next.js 15 (App Router, `standalone`)**, **TypeScript**, **Tailwind
 
 ---
 
+## Preview
+
+### Desktop (`1440×900`)
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <img src="docs/screenshots/desktop-slide-1.jpg" alt="Desktop Slide 1 — Monogram Cover" width="100%" /><br />
+      <sub><strong>Slide 1:</strong> Monogram Cover</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/screenshots/desktop-slide-2.jpg" alt="Desktop Slide 2 — Couple & Families" width="100%" /><br />
+      <sub><strong>Slide 2:</strong> Couple &amp; Families</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/screenshots/desktop-slide-3.jpg" alt="Desktop Slide 3 — Event & Venue" width="100%" /><br />
+      <sub><strong>Slide 3:</strong> Event, Venue &amp; QR</sub>
+    </td>
+  </tr>
+</table>
+
+<details>
+<summary><strong>Mobile Preview (390×844)</strong> — click to expand</summary>
+<br />
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <img src="docs/screenshots/mobile-slide-1.jpg" alt="Mobile Slide 1 — Monogram Cover" width="220" /><br />
+      <sub><strong>Slide 1:</strong> Monogram Cover</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/screenshots/mobile-slide-2.jpg" alt="Mobile Slide 2 — Couple & Families" width="220" /><br />
+      <sub><strong>Slide 2:</strong> Couple &amp; Families</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/screenshots/mobile-slide-3.jpg" alt="Mobile Slide 3 — Event & Venue" width="220" /><br />
+      <sub><strong>Slide 3:</strong> Event, Venue &amp; QR</sub>
+    </td>
+  </tr>
+</table>
+</details>
+
+---
+
 ## Features
 
 - **Full-Bleed 3-Slide Experience (Zero Page Scroll):**
