@@ -48,8 +48,8 @@ export function AtmosphericOverlay() {
       {/* 2. Separate mobile/desktop warm-tinted tiled film grain overlay */}
       <div className="canva-grain-overlay absolute inset-0" />
 
-      {/* 3. Ultra-subtle organic drifting dust motes */}
-      <div className="absolute inset-0">
+      {/* 3. Ultra-subtle organic drifting dust motes (further dimmed on mobile) */}
+      <div className="canva-particles-layer absolute inset-0">
         {DUST_MOTES.map((m) => (
           <span
             key={m.id}

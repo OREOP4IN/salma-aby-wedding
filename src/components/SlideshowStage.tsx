@@ -563,55 +563,57 @@ export function SlideshowStage({
                 </p>
               </div>
 
-              {/* Middle Sessions — Positioned symmetrically around the locked center lily & pollen */}
-              <div className="my-auto flex w-full max-w-[760px] items-center justify-center px-2">
-                {isBoth ? (
-                  <div className="grid w-full grid-cols-[1fr_clamp(64px,13vw,150px)_1fr] items-center">
-                    <div className="flex flex-col items-center">
-                      <h3 className="font-sans text-[clamp(0.95rem,2vw,1.38rem)] font-normal uppercase tracking-[0.16em] text-champagne-light drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)]">
-                        {event.sessions.akad.titleId}
-                      </h3>
-                      <p className="mt-1.5 tabular-nums font-sans text-[clamp(0.82rem,1.55vw,1.1rem)] font-normal tracking-[0.1em] text-champagne-light/95 drop-shadow-[0_1px_5px_rgba(0,0,0,0.65)]">
-                        {event.sessions.akad.time}
-                      </p>
-                    </div>
+              {/* Middle Sessions — Locked to exact 50%/50% center of the crimson lily for ALL guest types (both, akad, resepsi) */}
+              <div className="pointer-events-none fixed inset-0 z-20 flex items-center justify-center px-4">
+                <div className="flex w-full max-w-[760px] items-center justify-center">
+                  {isBoth ? (
+                    <div className="grid w-full grid-cols-[1fr_clamp(64px,13vw,150px)_1fr] items-center">
+                      <div className="flex flex-col items-center">
+                        <h3 className="font-sans text-[clamp(0.95rem,2vw,1.38rem)] font-normal uppercase tracking-[0.16em] text-champagne-light drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)]">
+                          {event.sessions.akad.titleId}
+                        </h3>
+                        <p className="mt-1.5 tabular-nums font-sans text-[clamp(0.82rem,1.55vw,1.1rem)] font-normal tracking-[0.1em] text-champagne-light/95 drop-shadow-[0_1px_5px_rgba(0,0,0,0.65)]">
+                          {event.sessions.akad.time}
+                        </p>
+                      </div>
 
-                    {/* Empty center spacer so Akad & Resepsi cleanly frame the locked lily pollen */}
-                    <div aria-hidden="true" />
+                      {/* Empty center spacer so Akad & Resepsi cleanly frame the locked lily pollen */}
+                      <div aria-hidden="true" />
 
-                    <div className="flex flex-col items-center">
-                      <h3 className="font-sans text-[clamp(0.95rem,2vw,1.38rem)] font-normal uppercase tracking-[0.16em] text-champagne-light drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)]">
-                        {event.sessions.resepsi.titleId}
-                      </h3>
-                      <p className="mt-1.5 tabular-nums font-sans text-[clamp(0.82rem,1.55vw,1.1rem)] font-normal tracking-[0.1em] text-champagne-light/95 drop-shadow-[0_1px_5px_rgba(0,0,0,0.65)]">
-                        {event.sessions.resepsi.time}
-                      </p>
+                      <div className="flex flex-col items-center">
+                        <h3 className="font-sans text-[clamp(0.95rem,2vw,1.38rem)] font-normal uppercase tracking-[0.16em] text-champagne-light drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)]">
+                          {event.sessions.resepsi.titleId}
+                        </h3>
+                        <p className="mt-1.5 tabular-nums font-sans text-[clamp(0.82rem,1.55vw,1.1rem)] font-normal tracking-[0.1em] text-champagne-light/95 drop-shadow-[0_1px_5px_rgba(0,0,0,0.65)]">
+                          {event.sessions.resepsi.time}
+                        </p>
+                      </div>
                     </div>
-                  </div>
-                ) : (
-                  <div className="flex w-full items-center justify-center gap-6 sm:gap-12">
-                    <img
-                      src="/images/ornaments/lily-line-small.png"
-                      alt=""
-                      aria-hidden="true"
-                      className="w-[clamp(26px,4.5vw,40px)] opacity-85"
-                    />
-                    <div className="flex flex-col items-center">
-                      <h3 className="font-sans text-[clamp(1.05rem,2.3vw,1.5rem)] font-normal uppercase tracking-[0.18em] text-champagne-light drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)]">
-                        {singleSession.titleId}
-                      </h3>
-                      <p className="mt-1.5 tabular-nums font-sans text-[clamp(0.88rem,1.7vw,1.2rem)] font-normal tracking-[0.12em] text-champagne-light/95 drop-shadow-[0_1px_5px_rgba(0,0,0,0.65)]">
-                        {singleSession.time}
-                      </p>
+                  ) : (
+                    <div className="grid w-full max-w-[680px] grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-8">
+                      <img
+                        src="/images/ornaments/lily-line-small.png"
+                        alt=""
+                        aria-hidden="true"
+                        className="justify-self-end w-[clamp(26px,4.8vw,44px)] opacity-90 drop-shadow-[0_2px_6px_rgba(0,0,0,0.4)]"
+                      />
+                      <div className="flex flex-col items-center px-2">
+                        <h3 className="whitespace-nowrap font-sans text-[clamp(1rem,2.2vw,1.48rem)] font-normal uppercase tracking-[0.18em] text-champagne-light drop-shadow-[0_2px_6px_rgba(0,0,0,0.7)]">
+                          {singleSession.titleId}
+                        </h3>
+                        <p className="mt-1.5 whitespace-nowrap tabular-nums font-sans text-[clamp(0.86rem,1.65vw,1.18rem)] font-normal tracking-[0.12em] text-champagne-light/95 drop-shadow-[0_1px_5px_rgba(0,0,0,0.7)]">
+                          {singleSession.time}
+                        </p>
+                      </div>
+                      <img
+                        src="/images/ornaments/lily-line-small.png"
+                        alt=""
+                        aria-hidden="true"
+                        className="justify-self-start w-[clamp(26px,4.8vw,44px)] opacity-90 drop-shadow-[0_2px_6px_rgba(0,0,0,0.4)]"
+                      />
                     </div>
-                    <img
-                      src="/images/ornaments/lily-line-small.png"
-                      alt=""
-                      aria-hidden="true"
-                      className="w-[clamp(26px,4.5vw,40px)] opacity-85"
-                    />
-                  </div>
-                )}
+                  )}
+                </div>
               </div>
 
               {/* Bottom Venue + QR */}

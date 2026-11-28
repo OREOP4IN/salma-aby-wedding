@@ -124,6 +124,13 @@ body {
   will-change: transform, opacity;
 }
 
+/* Dim floating dust particles further on mobile screens */
+@media (max-width: 767px) {
+  .canva-particles-layer {
+    opacity: 0.45;
+  }
+}
+
 /* Explicit font utilities so Sloop Script & New Icon Script ALWAYS resolve immediately */
 .font-sloop,
 .font-monogram {
