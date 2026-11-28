@@ -1,0 +1,20 @@
+# Dependencies
+node_modules/
+
+# Next.js build output
+.next/
+out/
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+*.pem
+*service-account*.json
+
+# Local reference / editor / agent folders
+_reference-prototype/
+.claude/
+.DS_Store
+Thumbs.db
+*.log

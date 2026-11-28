@@ -1,0 +1,182 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-table: #1d2c21;
+  --bg-forest-deep: #223527;
+  --bg-forest-card: #2c4332;
+  --ink-champagne: #f3e4c3;
+  --ink-cream: #faf1dd;
+  --ink-muted: #d4c4a6;
+  --crimson: #b53339;
+  --crimson-deep: #942529;
+  --bronze-glow: rgba(206, 114, 38, 0.52);
+  --border-champagne: rgba(243, 228, 195, 0.24);
+  --border-champagne-strong: rgba(243, 228, 195, 0.44);
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background-color: var(--bg-table);
+  color: var(--ink-champagne);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Vivid pine-forest green with warm burnt-orange / amber corner blooms (matching Canva DAHcIFWa4eI) */
+.canva-paper {
+  position: relative;
+  background-color: #293e2e;
+  background-image:
+    radial-gradient(
+      ellipse 72% 64% at 0% 0%,
+      rgba(212, 116, 38, 0.68) 0%,
+      rgba(186, 98, 30, 0.4) 28%,
+      rgba(130, 74, 28, 0.14) 56%,
+      transparent 82%
+    ),
+    radial-gradient(
+      ellipse 76% 68% at 100% 100%,
+      rgba(214, 114, 36, 0.72) 0%,
+      rgba(188, 98, 30, 0.42) 30%,
+      rgba(132, 74, 28, 0.14) 58%,
+      transparent 84%
+    ),
+    radial-gradient(
+      ellipse 86% 84% at 50% 50%,
+      rgba(49, 74, 55, 0.55) 0%,
+      rgba(35, 55, 40, 0.92) 100%
+    );
+}
+
+.canva-paper::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("/images/background/bg-green-texture.png");
+  background-size: cover;
+  background-position: center;
+  opacity: 0.16;
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Desktop: tile paper texture cleanly so portrait 9:16 texture never stretches/pixelates */
+@media (min-width: 768px) {
+  .canva-paper::before {
+    background-size: 540px auto;
+    background-repeat: repeat;
+    opacity: 0.12;
+  }
+}
+
+/* Mobile-tuned warm-tinted film grain overlay (clearly tactile without turning green/orange grey) */
+.canva-grain-overlay {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='gm'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.92' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='1.15 0 0 0 0.04  0 1.02 0 0 0.02  0 0 0.82 0 0  0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23gm)'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+  background-repeat: repeat;
+  opacity: 0.28;
+  mix-blend-mode: overlay;
+}
+
+/* Desktop-tuned warm-tinted ultra-fine film grain overlay (crisp at 1080p/1440p/4K, zero grey washout) */
+@media (min-width: 768px) {
+  .canva-grain-overlay {
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='gd'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.15' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='1.15 0 0 0 0.04  0 1.02 0 0 0.02  0 0 0.82 0 0  0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23gd)'/%3E%3C/svg%3E");
+    background-size: 220px 220px;
+    background-repeat: repeat;
+    opacity: 0.24;
+    mix-blend-mode: overlay;
+  }
+}
+
+/* Barely-noticeable organic drifting dust motes */
+@keyframes canvaFloat {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+    opacity: 0.02;
+  }
+  38% {
+    transform: translate3d(8px, -16px, 0) rotate(14deg);
+    opacity: 0.095;
+  }
+  72% {
+    transform: translate3d(-6px, -28px, 0) rotate(-10deg);
+    opacity: 0.05;
+  }
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+    opacity: 0.02;
+  }
+}
+
+.canva-particle {
+  animation-name: canvaFloat;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+
+/* Explicit font utilities so Sloop Script & New Icon Script ALWAYS resolve immediately */
+.font-sloop,
+.font-monogram {
+  font-family: var(--font-sloop), cursive !important;
+  font-weight: 400;
+  font-style: normal;
+}
+
+.font-script {
+  font-family: var(--font-script), cursive;
+  font-weight: 400;
+  font-style: normal;
+}
+
+/* Real New Icon Serif Condensed matching Canva Pages 1 & 2 */
+.editorial-tall {
+  font-family: var(--font-display), Georgia, serif;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  line-height: 0.96;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Modal / sheet internal scrollbars */
+.sheet-scroll {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(239, 225, 193, 0.25) transparent;
+}
+
+/* Ensure iOS Safari never auto-zooms inputs on focus */
+input,
+select,
+textarea {
+  font-size: 16px;
+}
+
+:focus-visible {
+  outline: 2px solid #efe1c1;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
