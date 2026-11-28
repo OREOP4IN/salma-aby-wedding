@@ -353,13 +353,13 @@ export async function recordGuestRsvp(
   const data = await fetchSheetData(true);
   const headers = [...data.headers];
 
-  // Ensure RSVP tracking columns exist in Row 1 (defaults to K1:O1)
+  // Ensure RSVP tracking columns exist in Row 1 (defaults to L1:P1 so Column K stays reserved for QR)
   let statusCol = headers.findIndex(
     (h) => h.toLowerCase() === "rsvp status"
   );
 
   if (statusCol === -1) {
-    statusCol = Math.max(headers.length, 10); // Column K (index 10) minimum
+    statusCol = Math.max(headers.length, 11); // Column L (index 11) minimum — never overwrite Column K (QR)
     const startCol = colIndexToLetter(statusCol);
     const endCol = colIndexToLetter(statusCol + RSVP_HEADERS.length - 1);
     const headerRange = encodeURIComponent(`'${tab}'!${startCol}1:${endCol}1`);
