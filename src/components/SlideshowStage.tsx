@@ -1,10 +1,11 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ChevronLeft, ChevronRight, MailOpen } from "lucide-react";
 import { BotanicalBorder } from "./BotanicalBorder";
 import { AtmosphericOverlay } from "./AtmosphericOverlay";
+import { PhotoFrame } from "./PhotoFrame";
 import { ActionDock } from "./ActionDock";
 import { RsvpModal } from "./modals/RsvpModal";
 import { VenueModal } from "./modals/VenueModal";
@@ -23,7 +24,29 @@ interface SlideshowStageProps {
   initialWishes?: WishNote[];
 }
 
-const TOTAL_SLIDES = 3;
+const TOTAL_SLIDES = 4;
+const GALLERY_PHOTOS = [
+  {
+    src: "/images/photos/gallery-01.jpg",
+    placeholderSrc: "/images/photos/placeholders/gallery-01.svg",
+    alt: "Salma and Aby, gallery photograph one",
+  },
+  {
+    src: "/images/photos/gallery-02.jpg",
+    placeholderSrc: "/images/photos/placeholders/gallery-02.svg",
+    alt: "Salma and Aby, gallery photograph two",
+  },
+  {
+    src: "/images/photos/gallery-03.jpg",
+    placeholderSrc: "/images/photos/placeholders/gallery-03.svg",
+    alt: "Salma and Aby, gallery photograph three",
+  },
+  {
+    src: "/images/photos/gallery-04.jpg",
+    placeholderSrc: "/images/photos/placeholders/gallery-03.svg",
+    alt: "Salma and Aby, gallery photograph four",
+  }
+] as const;
 
 export function SlideshowStage({
   initialGuest,
@@ -33,6 +56,7 @@ export function SlideshowStage({
   const [lang, setLang] = useState<Language>("id");
   const [activeModal, setActiveModal] = useState<ActiveModal>(null);
   const [guest, setGuest] = useState<GuestRecord>(initialGuest);
+  const [galleryIndex, setGalleryIndex] = useState(0);
   const [wishes, setWishes] = useState<WishNote[]>(
     initialWishes && initialWishes.length > 0
       ? initialWishes
@@ -41,9 +65,19 @@ export function SlideshowStage({
 
   const touchStartX = useRef<number | null>(null);
   const touchStartY = useRef<number | null>(null);
+  const suppressTapUntil = useRef(0);
+  const prefersReducedMotion = useReducedMotion();
 
   const t = COPY[lang];
   const { couple, event, venue } = WEDDING_CONFIG;
+
+  useEffect(() => {
+    if (slideIndex !== 2 || prefersReducedMotion) return;
+    const timerId = window.setInterval(() => {
+      setGalleryIndex((current) => (current + 1) % GALLERY_PHOTOS.length);
+    }, 6000);
+    return () => window.clearInterval(timerId);
+  }, [slideIndex, prefersReducedMotion]);
 
   const goToSlide = useCallback((nextIndex: number) => {
     setSlideIndex(Math.max(0, Math.min(TOTAL_SLIDES - 1, nextIndex)));
@@ -94,9 +128,32 @@ export function SlideshowStage({
     touchStartY.current = null;
 
     if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      suppressTapUntil.current = Date.now() + 400;
       if (dx < 0) nextSlide();
       else prevSlide();
     }
+  }
+
+  function handleStoryTap(e: React.MouseEvent<HTMLElement>) {
+    if (
+      activeModal ||
+      slideIndex === 0 ||
+      !window.matchMedia("(max-width: 767px)").matches ||
+      Date.now() < suppressTapUntil.current
+    ) {
+      return;
+    }
+
+    const target = e.target;
+    if (
+      !(target instanceof Element) ||
+      target.closest("button, a, input, select, textarea, [role='button']")
+    ) {
+      return;
+    }
+
+    if (e.clientX < e.currentTarget.clientWidth / 2) prevSlide();
+    else nextSlide();
   }
 
   const displayName = guest.name || t.coverFallbackGuest;
@@ -115,6 +172,7 @@ export function SlideshowStage({
     <main
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
+      onClick={handleStoryTap}
       className="canva-paper fixed inset-0 flex h-[100dvh] w-screen flex-col justify-between overflow-hidden select-none"
       style={{
         paddingTop: "max(12px, env(safe-area-inset-top))",
@@ -132,10 +190,10 @@ export function SlideshowStage({
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 z-[2] overflow-hidden"
       >
-        {/* Slides 0 & 2: Full-bleed blush garden rose frame */}
+        {/* Cover, gallery, and event use the full-bleed blush garden rose frame */}
         <motion.div
           initial={false}
-          animate={{ opacity: slideIndex === 0 || slideIndex === 2 ? 1 : 0 }}
+          animate={{ opacity: slideIndex === 1 ? 0 : 1 }}
           transition={{ duration: 0.45, ease: "easeInOut" }}
           className="absolute inset-0"
         >
@@ -149,6 +207,18 @@ export function SlideshowStage({
           transition={{ duration: 0.45, ease: "easeInOut" }}
           className="absolute inset-0"
         >
+          <div className="couple-photo-size pointer-events-none absolute -bottom-14 left-1/2 z-0 aspect-[799/768] -translate-x-1/2 overflow-hidden sm:left-auto sm:right-[clamp(1.5rem,4.5vw,2rem)] sm:translate-x-0 md:right-4 lg:right-[clamp(5rem,12vw,11rem)]">
+            <PhotoFrame
+              src="/images/photos/couple-page-cutout.png"
+              placeholderSrc="/images/photos/placeholders/couple-portrait.svg"
+              alt=""
+              className="h-full w-full object-contain"
+              style={{
+                filter: "brightness(0.90) contrast(0.96) sepia(0.14)",
+              }}
+            />
+          </div>
+
           {/* Enlarged Rose Engraving Container — Gracefully curved script anchored inside */}
           <div className="absolute top-[74px] -left-[4%] w-[clamp(220px,60vw,310px)] aspect-square md:top-[4%] md:left-[2%] md:w-[clamp(340px,38vw,540px)]">
             <img
@@ -170,6 +240,7 @@ export function SlideshowStage({
               </defs>
               <text
                 fill="#FAF1DD"
+                opacity="0.18"
                 className="font-sloop"
                 fontSize="50"
                 letterSpacing="0"
@@ -193,18 +264,33 @@ export function SlideshowStage({
           />
         </motion.div>
 
-        {/* Slide 2 (Event): Giant Crimson Lily + Dead-Center Pollen locked in ONE coordinate box */}
+        {/* Slide 4 (Event): Giant Crimson Lily + Dead-Center Pollen */}
         <motion.div
           initial={false}
-          animate={{ opacity: slideIndex === 2 ? 1 : 0 }}
+          animate={{ opacity: slideIndex === 3 ? 1 : 0 }}
           transition={{ duration: 0.45, ease: "easeInOut" }}
-          className="absolute inset-0 flex items-center justify-center"
+          className="absolute inset-0 flex items-start justify-center pt-[clamp(220px,28vh,236px)] sm:items-center sm:pt-0"
         >
-          <div className="relative flex aspect-square h-[min(78dvh,740px)] w-[min(92vw,740px)] items-center justify-center">
-            <img
+          <div className="event-details-lily relative flex aspect-square w-[min(60vw,220px)] items-center justify-center sm:h-[min(34dvh,320px)] sm:w-[min(34vw,320px)] sm:-translate-y-4">
+            <motion.img
               src="/images/ornaments/lily-red.png"
               alt=""
-              className="h-full w-full object-contain opacity-92 drop-shadow-[0_18px_38px_rgba(0,0,0,0.42)]"
+              className="h-full w-full object-contain opacity-[0.36] drop-shadow-[0_18px_38px_rgba(0,0,0,0.24)]"
+              animate={{
+                rotate: slideIndex === 3 && !prefersReducedMotion ? 360 : 0,
+                scale: slideIndex === 3 ? 1 : 0.98,
+              }}
+              transition={{
+                rotate: {
+                  duration: 75,
+                  ease: "linear",
+                  repeat:
+                    slideIndex === 3 && !prefersReducedMotion
+                      ? Infinity
+                      : 0,
+                },
+                scale: { duration: 0.45, ease: "easeInOut" },
+              }}
             />
             {/* Center Pollen — locked to exact 50%/50% heart of the lily on ALL screen sizes */}
             {isBoth && (
@@ -227,9 +313,9 @@ export function SlideshowStage({
           <div
             role="tablist"
             aria-label="Slideshow progress"
-            className="grid w-full grid-cols-3 gap-2"
+            className="grid w-full grid-cols-4 gap-2"
           >
-            {[0, 1, 2].map((idx) => {
+            {[0, 1, 2, 3].map((idx) => {
               const isCurrent = idx === slideIndex;
               const isPassed = idx < slideIndex;
               return (
@@ -257,10 +343,10 @@ export function SlideshowStage({
           </div>
         )}
 
-        <div className="flex items-center justify-between gap-3">
+        <div className="relative flex items-center justify-between gap-3">
           <div className="min-w-0">
             {slideIndex === 0 ? (
-              <span className="font-sans tabular-nums text-[clamp(0.85rem,1.4vw,1.05rem)] tracking-[0.22em] text-champagne/90">
+              <span className="font-sans tabular-nums absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-[clamp(0.85rem,1.4vw,1.05rem)] tracking-[0.22em] text-champagne/90">
                 {event.dateDot}
               </span>
             ) : (
@@ -352,9 +438,11 @@ export function SlideshowStage({
                     style={{
                       fontSize: "clamp(5.2rem, 16vw, 9.8rem)",
                       lineHeight: 0.85,
+                      position: "relative",
+                      left: "clamp(-52px, -6vw, -24px)",
                     }}
                   >
-                    A
+                    S
                   </span>
                   <img
                     src="/images/ornaments/lily-line-small.png"
@@ -366,9 +454,11 @@ export function SlideshowStage({
                     style={{
                       fontSize: "clamp(5.2rem, 16vw, 9.8rem)",
                       lineHeight: 0.85,
+                      position: "relative",
+                      left: "clamp(-24px, -2vw, -12px)",
                     }}
                   >
-                    S
+                    A
                   </span>
                 </div>
               </div>
@@ -410,17 +500,14 @@ export function SlideshowStage({
               aria-label="Couple slide"
               className="relative flex h-full w-full flex-col justify-center px-6 sm:px-16"
             >
-              {/* Date Stamp Top-Right inside the slide coordinate frame */}
               <span
                 aria-hidden="true"
-                className="font-sans tabular-nums pointer-events-none absolute top-1 right-4 sm:right-14 text-[clamp(1rem,2vw,1.6rem)] tracking-[0.18em] text-champagne/90"
+                className="font-sans tabular-nums pointer-events-none absolute top-1 left-1/2 -translate-x-1/2 text-[clamp(1rem,2vw,1.6rem)] tracking-[0.18em] text-champagne/90"
               >
                 {event.dateDot}
               </span>
 
-              {/* Center Asymmetric Editorial Composition */}
-              <div className="mx-auto flex w-full max-w-[980px] flex-col gap-8 sm:gap-12">
-                {/* Bride — Shifted Right */}
+              <div className="relative z-10 mx-auto flex w-full max-w-[980px] flex-col gap-8 sm:gap-12">
                 <div className="flex flex-col items-end text-right">
                   <div className="flex items-baseline justify-end">
                     <span
@@ -450,7 +537,6 @@ export function SlideshowStage({
                   </p>
                 </div>
 
-                {/* Groom — Shifted Left with "&" */}
                 <div className="flex flex-col items-start text-left">
                   <div className="flex items-baseline gap-4 sm:gap-7">
                     <span
@@ -501,11 +587,116 @@ export function SlideshowStage({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.38, ease: "easeInOut" }}
+              aria-label="Photo gallery"
+              className="flex h-full w-full items-center justify-center px-6 sm:px-14"
+            >
+              <div className="flex w-full max-w-[1120px] flex-col items-center gap-[clamp(10px,2dvh,18px)]">
+                <div className="text-center">
+                  <p className="font-sans text-[clamp(0.62rem,1vw,0.78rem)] uppercase tracking-[0.28em] text-champagne-muted">
+                    {lang === "id" ? "KISAH KAMI" : "OUR STORY"}
+                  </p>
+                  <h2 className="mt-1 font-script text-[clamp(2rem,5vw,3.4rem)] leading-none text-champagne-light">
+                    Moments of Us
+                  </h2>
+                </div>
+
+                <div
+                  role="group"
+                  aria-roledescription="carousel"
+                  aria-label={
+                    lang === "id" ? "Galeri foto berputar" : "Rotating photo gallery"
+                  }
+                  className="relative h-[min(48dvh,430px)] w-full max-w-[1120px] md:h-[min(52dvh,480px)]"
+                  style={{ perspective: "1100px" }}
+                >
+                  {GALLERY_PHOTOS.map((photo, index) => {
+                    const isActive = index === galleryIndex;
+                    const relativeIndex =
+                      (index - galleryIndex + GALLERY_PHOTOS.length) %
+                      GALLERY_PHOTOS.length;
+                    const position =
+                      relativeIndex === 0
+                        ? 0
+                        : relativeIndex === 1
+                          ? 1
+                          : relativeIndex === GALLERY_PHOTOS.length - 1
+                            ? -1
+                            : null;
+
+                    if (position === null) return null;
+
+                    return (
+                      <button
+                        key={photo.src}
+                        type="button"
+                        aria-label={
+                          lang === "id"
+                            ? `Tampilkan foto ${index + 1}`
+                            : `Show photo ${index + 1}`
+                        }
+                        aria-pressed={isActive}
+                        onClick={() => setGalleryIndex(index)}
+                        className="absolute top-1/2 aspect-[2/3] w-[clamp(180px,46vw,280px)] -translate-x-1/2 -translate-y-1/2 appearance-none border-0 bg-transparent p-0 sm:aspect-[3/4] sm:w-[clamp(200px,32vw,240px)] md:aspect-[3/4] md:w-[clamp(280px,24vw,320px)]"
+                        style={{
+                          left:
+                            position === 0
+                              ? "50%"
+                              : `calc(50% ${position > 0 ? "+" : "-"} clamp(108px, 25vw, 350px))`,
+                          zIndex: isActive ? 2 : 1,
+                          transition:
+                            "left 1.05s cubic-bezier(0.22, 1, 0.36, 1)",
+                        }}
+                      >
+                        <motion.div
+                          initial={false}
+                          animate={{
+                            rotateY:
+                              position === 0 ? 0 : position > 0 ? -14 : 14,
+                            z: isActive ? 72 : -28,
+                            scale: isActive ? 1.06 : 0.86,
+                            opacity: isActive ? 1 : 0.72,
+                          }}
+                          transition={{
+                            duration: 1.05,
+                            ease: [0.22, 1, 0.36, 1],
+                          }}
+                          className="h-full w-full rounded-[1.35rem] border border-champagne/45 bg-forest-deep/80 p-1.5 shadow-[0_18px_38px_rgba(0,0,0,0.48)]"
+                          style={{
+                            transformStyle: "preserve-3d",
+                            backfaceVisibility: "hidden",
+                          }}
+                        >
+                          <PhotoFrame
+                            src={photo.src}
+                            placeholderSrc={photo.placeholderSrc}
+                            alt={photo.alt}
+                            className="h-full w-full rounded-[1rem] object-cover"
+                          />
+                        </motion.div>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <p className="font-sans text-[0.65rem] uppercase tracking-[0.2em] text-champagne/75">
+                  SALMA &amp; ABY · {event.dateDot}
+                </p>
+              </div>
+            </motion.section>
+          )}
+
+          {slideIndex === 3 && (
+            <motion.section
+              key="slide-3"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.38, ease: "easeInOut" }}
               aria-label="Event details slide"
               className="relative flex h-full w-full flex-col items-center justify-between px-6 py-1 text-center sm:px-14"
             >
               {/* Top Header */}
-              <div className="flex flex-col items-center">
+              <div className="mt-6 flex flex-col items-center sm:mt-0">
                 <p className="font-sans text-[clamp(0.65rem,1.3vw,0.88rem)] font-medium uppercase tracking-[0.24em] text-champagne-light/95 drop-shadow-[0_1px_5px_rgba(0,0,0,0.5)]">
                   {t.eventEyebrow}
                 </p>
@@ -567,24 +758,23 @@ export function SlideshowStage({
               <div className="pointer-events-none fixed inset-0 z-20 flex items-center justify-center px-4">
                 <div className="flex w-full max-w-[760px] items-center justify-center">
                   {isBoth ? (
-                    <div className="grid w-full grid-cols-[1fr_clamp(64px,13vw,150px)_1fr] items-center">
+                    <div className="event-details-sessions flex w-full translate-y-[clamp(42px,12.3vh,104px)] flex-col items-center gap-8 sm:translate-y-0 sm:grid sm:grid-cols-[1fr_clamp(64px,13vw,150px)_1fr] sm:gap-0">
                       <div className="flex flex-col items-center">
-                        <h3 className="font-sans text-[clamp(0.95rem,2vw,1.38rem)] font-normal uppercase tracking-[0.16em] text-champagne-light drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)]">
+                        <h3 className="font-sans text-[clamp(0.78rem,3.8vw,1.38rem)] font-normal uppercase tracking-[0.12em] text-champagne-light drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)] sm:text-[clamp(0.95rem,2vw,1.38rem)] sm:tracking-[0.16em]">
                           {event.sessions.akad.titleId}
                         </h3>
-                        <p className="mt-1.5 tabular-nums font-sans text-[clamp(0.82rem,1.55vw,1.1rem)] font-normal tracking-[0.1em] text-champagne-light/95 drop-shadow-[0_1px_5px_rgba(0,0,0,0.65)]">
+                        <p className="mt-1.5 whitespace-nowrap tabular-nums font-sans text-[clamp(0.82rem,1.55vw,1.1rem)] font-normal tracking-[0.1em] text-champagne-light/95 drop-shadow-[0_1px_5px_rgba(0,0,0,0.65)]">
                           {event.sessions.akad.time}
                         </p>
                       </div>
 
-                      {/* Empty center spacer so Akad & Resepsi cleanly frame the locked lily pollen */}
-                      <div aria-hidden="true" />
+                      <div aria-hidden="true" className="hidden md:block" />
 
                       <div className="flex flex-col items-center">
-                        <h3 className="font-sans text-[clamp(0.95rem,2vw,1.38rem)] font-normal uppercase tracking-[0.16em] text-champagne-light drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)]">
+                        <h3 className="font-sans text-[clamp(0.78rem,3.8vw,1.38rem)] font-normal uppercase tracking-[0.12em] text-champagne-light drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)] sm:text-[clamp(0.95rem,2vw,1.38rem)] sm:tracking-[0.16em]">
                           {event.sessions.resepsi.titleId}
                         </h3>
-                        <p className="mt-1.5 tabular-nums font-sans text-[clamp(0.82rem,1.55vw,1.1rem)] font-normal tracking-[0.1em] text-champagne-light/95 drop-shadow-[0_1px_5px_rgba(0,0,0,0.65)]">
+                        <p className="mt-1.5 whitespace-nowrap tabular-nums font-sans text-[clamp(0.82rem,1.55vw,1.1rem)] font-normal tracking-[0.1em] text-champagne-light/95 drop-shadow-[0_1px_5px_rgba(0,0,0,0.65)]">
                           {event.sessions.resepsi.time}
                         </p>
                       </div>
@@ -617,12 +807,12 @@ export function SlideshowStage({
               </div>
 
               {/* Bottom Venue + QR */}
-              <div className="flex flex-col items-center gap-2 pb-1">
-                <div className="drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)]">
-                  <p className="font-sans text-[clamp(0.95rem,1.8vw,1.22rem)] font-normal uppercase tracking-[0.18em] text-champagne-light leading-tight">
+              <div className="event-details-venue mb-12 flex w-full max-w-[360px] items-center justify-between gap-3 rounded-2xl border border-champagne/25 bg-forest-deep/45 px-3 py-2 backdrop-blur-sm md:mb-0 md:w-auto md:max-w-none md:flex-col md:items-center md:gap-2 md:rounded-none md:border-0 md:bg-transparent md:px-0 md:py-0 md:pb-1 md:backdrop-blur-none">
+                <div className="min-w-0 flex-1 text-left drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)] md:flex-none md:text-center">
+                  <p className="font-sans text-[clamp(0.82rem,1.8vw,1.22rem)] font-normal uppercase leading-tight tracking-[0.1em] text-champagne-light md:text-[clamp(0.95rem,1.8vw,1.22rem)] md:tracking-[0.18em]">
                     {venue.nameLine1} {venue.nameLine2}
                   </p>
-                  <p className="mt-1 max-w-[40ch] font-sans text-[clamp(0.62rem,1.2vw,0.8rem)] font-medium uppercase tracking-[0.12em] leading-snug text-champagne-light/92">
+                  <p className="mt-1 max-w-none font-sans text-[clamp(0.62rem,1.2vw,0.8rem)] font-medium uppercase tracking-[0.12em] leading-snug text-champagne-light/92 md:max-w-[40ch]">
                     {venue.addressLine1} {venue.addressLine2}{" "}
                     {venue.addressLine3}
                   </p>
@@ -632,12 +822,12 @@ export function SlideshowStage({
                   type="button"
                   onClick={() => setActiveModal("venue")}
                   aria-label={t.venueOpenMaps}
-                  className="rounded-xl bg-champagne-light/95 p-1.5 shadow-[0_8px_22px_rgba(0,0,0,0.45)] transition-transform hover:scale-105 active:scale-95"
+                  className="shrink-0 rounded-xl bg-champagne-light/95 p-1.5 shadow-[0_8px_22px_rgba(0,0,0,0.45)] transition-transform hover:scale-105 active:scale-95"
                 >
                   <img
                     src={venue.qrAsset}
                     alt="Google Maps QR Code"
-                    className="h-[clamp(56px,11vh,86px)] w-[clamp(56px,11vh,86px)] object-contain"
+                    className="h-[clamp(56px,9vh,72px)] w-[clamp(56px,9vh,72px)] object-contain md:h-[clamp(56px,11vh,86px)] md:w-[clamp(56px,11vh,86px)]"
                   />
                 </button>
               </div>

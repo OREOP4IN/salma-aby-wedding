@@ -6,8 +6,9 @@ Built with **Next.js 15 (App Router, `standalone`)**, **TypeScript**, **Tailwind
 
 ---
 
-## Preview
+## Original 3-Slide Design Preview
 
+The screenshots below show the original design before the couple portrait and gallery pages were added.
 ### Desktop (`1440×900`)
 <table>
   <tr>
@@ -51,10 +52,11 @@ Built with **Next.js 15 (App Router, `standalone`)**, **TypeScript**, **Tailwind
 
 ## Features
 
-- **Full-Bleed 3-Slide Experience (Zero Page Scroll):**
-  1. **Slide 1 — Monogram Cover:** Giant crimson lily with **Sloop Script** `A` & `S` monogram, personalized guest greeting, and a 1-tap **Open Invitation** gate.
-  2. **Slide 2 — Couple & Families:** Engraved rose with curved Sloop Script *"Undangan Pernikahan"*, asymmetric **New Icon Serif Condensed** typography, parent credits, and vine filigree.
-  3. **Slide 3 — Event, Venue & QR:** Lush botanical framing, giant crimson lily with dead-center pollen, arched *"THE WEDDING OF / SALMA & ABY"*, conditional **Akad Nikah / Resepsi** layout per guest, venue details, and interactive Google Maps QR.
+- **Full-Bleed 4-Slide Experience (Zero Page Scroll):**
+  1. **Slide 1 — Monogram Cover:** Giant crimson lily with **Sloop Script** `S` & `A` monogram, personalized guest greeting, and a 1-tap **Open Invitation** gate.
+  2. **Slide 2 — Couple Portrait:** A framed couple portrait, full names, and family credits over the invitation's botanical styling.
+  3. **Slide 3 — Photo Gallery:** An editorial three-photo collage in champagne frames.
+  4. **Slide 4 — Event, Venue & QR:** Lush botanical framing, giant crimson lily with dead-center pollen, arched *"THE WEDDING OF / SALMA & ABY"*, conditional **Akad Nikah / Resepsi** layout per guest, venue details, and interactive Google Maps QR.
 - **Multi-Guest UUID Routing (`/[uuid]`):**
   - Reads live guest data from the **`Guest List Master`** tab in Google Sheets (`No`, `Name`, `Side`, `Category`, `Event`, `Contacts`, `Tag`, `Pax`, `UUID`, `Hash`).
   - Handles URL-encoded UUIDs (e.g., `5Om%20Iwan%20%26%20Keluarga`) and query aliases (`/?to=<uuid>` / `/?id=<uuid>`).
@@ -65,6 +67,19 @@ Built with **Next.js 15 (App Router, `standalone`)**, **TypeScript**, **Tailwind
 - **Bilingual (`ID` / `EN`) + Floating Action Dock:**
   - Instant Indonesian / English toggle.
   - Keyboard-safe modals/bottom-sheets for **RSVP**, **Venue / Maps / Calendar (`.ics` + Google Calendar)**, and **Draft-flagged Gift & Wishes**.
+
+## Couple Photo Assets
+
+The invitation includes visible placeholder artwork until you add your photos. Add your image files using these exact names:
+
+| File | Recommended dimensions | Aspect ratio | Used on |
+| --- | ---: | ---: | --- |
+| `public/images/photos/couple-portrait.jpg` | 1200 × 1600 px | 3:4 portrait | Slide 2 |
+| `public/images/photos/gallery-01.jpg` | 1200 × 1600 px | 3:4 portrait | Slide 3, large frame |
+| `public/images/photos/gallery-02.jpg` | 1600 × 1200 px | 4:3 landscape | Slide 3 |
+| `public/images/photos/gallery-03.jpg` | 1600 × 1200 px | 4:3 landscape | Slide 3 |
+
+The JPGs currently contain labeled placeholder artwork. Replace those files in place with your photos; the layout uses `object-fit: cover`, so keep faces near the center to allow for responsive cropping. SVG fallback artwork is also available in `public/images/photos/placeholders/`.
 
 ---
 
@@ -121,7 +136,7 @@ Open your browser and test different guest routes:
 
 ### 4. Local Verification Checklist
 - **Responsive Zero-Scroll Check:** Test in DevTools across Mobile (`375×667`, `390×844`), iPad (`768×1024`, `1180×820`), and Laptop (`1280×720`, `1440×900`) — verify zero page scroll and centered lily pollen.
-- **Navigation:** Confirm Slide 1 requires clicking **Buka Undangan / Open Invitation**, then test arrow keys (`←`/`→`), top progress bars, and mobile touch swipes on Slides 2 & 3.
+- **Navigation:** Confirm Slide 1 requires clicking **Buka Undangan / Open Invitation**, then test arrow keys (`←`/`→`), top progress bars, and mobile touch swipes across Slides 2–4.
 - **Modals & i18n:** Toggle `ID`/`EN`, submit & edit an RSVP, test Google Maps / Copy Address / `.ics` download, and verify `DRAFT` badges on Gift & Wishes.
 - **Typecheck & Production Build:**
   ```bash

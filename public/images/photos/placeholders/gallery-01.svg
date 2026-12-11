@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1600">
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1">
+      <stop stop-color="#596746"/>
+      <stop offset="1" stop-color="#24372a"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="1600" fill="url(#bg)"/>
+  <circle cx="600" cy="630" r="250" fill="#d5bc8e" opacity=".18"/>
+  <path d="M155 1400c40-350 172-530 445-530s405 180 445 530" fill="none" stroke="#efe1c1" stroke-width="5" opacity=".62"/>
+  <path d="M215 1330c135-55 235-183 297-386m473 386c-135-55-235-183-297-386" fill="none" stroke="#d6b98a" stroke-width="5" opacity=".56"/>
+  <text x="600" y="1460" fill="#f3e4c3" font-family="Georgia,serif" font-size="34" letter-spacing="8" text-anchor="middle">A FAVORITE MOMENT</text>
+  <text x="600" y="1512" fill="#d4c4a6" font-family="Arial,sans-serif" font-size="22" letter-spacing="3" text-anchor="middle">Replace with gallery-01.jpg</text>
+</svg>
