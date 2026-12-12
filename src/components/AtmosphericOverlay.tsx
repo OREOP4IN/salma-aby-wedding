@@ -46,21 +46,22 @@ export function AtmosphericOverlay() {
       />
 
       {/* 2. Separate mobile/desktop warm-tinted tiled film grain overlay */}
-      <div className="canva-grain-overlay absolute inset-0" />
+      <div className="canva-grain-overlay absolute inset-0 transform-gpu" />
 
-      {/* 3. Ultra-subtle organic drifting dust motes (further dimmed on mobile) */}
+      {/* 3. Ultra-subtle organic drifting dust motes (radial bokeh — zero live GPU blur passes) */}
       <div className="canva-particles-layer absolute inset-0">
         {DUST_MOTES.map((m) => (
           <span
             key={m.id}
-            className="canva-particle absolute bg-[#f6e4bc]"
+            className="canva-particle absolute"
             style={{
               left: m.left,
               top: m.top,
-              width: `${m.w}px`,
-              height: `${m.h}px`,
+              width: `${m.w + m.blur * 3}px`,
+              height: `${m.h + m.blur * 3}px`,
               borderRadius: m.radius,
-              filter: `blur(${m.blur}px)`,
+              background:
+                "radial-gradient(circle, rgba(246, 228, 188, 0.92) 0%, rgba(246, 228, 188, 0.32) 48%, transparent 74%)",
               animationDuration: m.duration,
               animationDelay: m.delay,
             }}

@@ -15,7 +15,7 @@ When deployed on Cloud Run, the app uses **Application Default Credentials (ADC)
    gcloud iam service-accounts create wedsite-runner \
      --display-name="Salma & Aby Wedding Invitation"
    ```
-3. Open your Google Sheet (`1dlAkUqPwXhI30ihfyvFpslrnfZKZMqb5c7iGXNgbbW0`) → **Share** → grant **Editor** access to:
+3. Open your private Google Sheet → **Share** → grant **Editor** access to:
    `wedsite-runner@<YOUR_GCP_PROJECT_ID>.iam.gserviceaccount.com`
 
 > **How Attendance Tracking Works:**
@@ -44,7 +44,7 @@ gcloud run deploy salma-aby-wedding \
   --region "$REGION" \
   --allow-unauthenticated \
   --service-account "wedsite-runner@${PROJECT_ID}.iam.gserviceaccount.com" \
-  --set-env-vars "GOOGLE_SHEET_ID=1dlAkUqPwXhI30ihfyvFpslrnfZKZMqb5c7iGXNgbbW0,GOOGLE_SHEET_TAB=Guest List Master,NEXT_PUBLIC_DRAFT_FEATURES=true"
+  --set-env-vars "GOOGLE_SHEET_ID=<YOUR_GOOGLE_SHEET_ID>,GOOGLE_SHEET_TAB=Guest List Master,NEXT_PUBLIC_DRAFT_FEATURES=true"
 ```
 
 When Gift & Wishes are finalized, change `NEXT_PUBLIC_DRAFT_FEATURES=false` to remove the `DRAFT` badges.

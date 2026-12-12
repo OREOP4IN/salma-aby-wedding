@@ -59,14 +59,24 @@ export const WEDDING_CONFIG = {
   gifts: [
     {
       bank: "Bank Negara Indonesia (BNI)",
-      accountNumber: "1847291045",
+      accountNumber: "844141431",
+      accountName: "Salma Amellia Nur'aini",
+    },
+      {
+      bank: "Bank Central Asia (BCA)",
+      accountNumber: "7600083176",
+      accountName: "Salma Amellia Nur'aini",
+    },
+    {
+      bank: "Bank MAS",
+      accountNumber: "1006444284",
       accountName: "Rayhan Aby Imtiyaz",
     },
     {
       bank: "Bank Syariah Indonesia (BSI)",
-      accountNumber: "7194028361",
-      accountName: "Salma Amellia Nur'aini",
-    },
+      accountNumber: "7348399173",
+      accountName: "Rayhan Aby Imtiyaz",
+    }
   ],
   draftWishes: [
     {
@@ -96,6 +106,11 @@ export const COPY: Record<
     coverSubtitle: string;
     coverOpenBtn: string;
     coverScriptTitle: string;
+    countdownTitle: string;
+    countdownDays: string;
+    countdownHours: string;
+    countdownMinutes: string;
+    countdownSeconds: string;
     eventEyebrow: string;
     eventHeading: string;
     tabCouple: string;
@@ -107,6 +122,7 @@ export const COPY: Record<
     dockCalendar: string;
     dockGift: string;
     dockWishes: string;
+    dockCheckIn: string;
     draftBadge: string;
     draftGiftNotice: string;
     draftWishesNotice: string;
@@ -133,6 +149,9 @@ export const COPY: Record<
     venueOpenMaps: string;
     venueCopyAddress: string;
     venueQrCaption: string;
+    checkInTitle: string;
+    checkInInstruction: string;
+    checkInUnavailable: string;
     calendarTitle: string;
     calendarGoogle: string;
     calendarIcs: string;
@@ -153,6 +172,11 @@ export const COPY: Record<
     coverSubtitle: "Undangan Pernikahan",
     coverOpenBtn: "Buka Undangan",
     coverScriptTitle: "Undangan Pernikahan",
+    countdownTitle: "Waktu menuju hari pernikahan",
+    countdownDays: "Hari",
+    countdownHours: "Jam",
+    countdownMinutes: "Menit",
+    countdownSeconds: "Detik",
     eventEyebrow: "YOU ARE CORDIALLY INVITED TO",
     eventHeading: "THE WEDDING OF",
     tabCouple: "Mempelai",
@@ -164,6 +188,7 @@ export const COPY: Record<
     dockCalendar: "Simpan",
     dockGift: "Hadiah",
     dockWishes: "Ucapan",
+    dockCheckIn: "Check-in",
     draftBadge: "DRAFT",
     draftGiftNotice:
       "Bagian hadiah digital masih berstatus draft. Nomor rekening dapat diperbarui sebelum undangan dibagikan.",
@@ -171,7 +196,7 @@ export const COPY: Record<
       "Ucapan tamu saat ini masih berstatus draft (disimpan lokal hingga koneksi live selesai).",
     rsvpTitle: "Konfirmasi Kehadiran",
     rsvpReservedPrefix: "Kami menyediakan hingga",
-    rsvpSeatsWord: "kursi untuk Anda",
+    rsvpSeatsWord: "pax untuk Anda",
     rsvpNotYou: "Bukan nama Anda?",
     rsvpUseMyInvite: "Gunakan data undangan",
     rsvpNameLabel: "Nama Lengkap",
@@ -192,12 +217,17 @@ export const COPY: Record<
     venueOpenMaps: "Buka di Google Maps",
     venueCopyAddress: "Salin Alamat",
     venueQrCaption: "Pindai QR untuk petunjuk arah",
+    checkInTitle: "Pass Check-in",
+    checkInInstruction:
+      "Tunjukkan QR ini saat check-in. Kode hanya berisi ID undangan.",
+    checkInUnavailable:
+      "Buka tautan undangan pribadi Anda untuk melihat pass check-in.",
     calendarTitle: "Simpan Tanggal",
     calendarGoogle: "Google Calendar",
     calendarIcs: "Unduh .ics",
     giftTitle: "Tanda Kasih",
     giftLead:
-      "Kehadiran dan doa restu Anda adalah hadiah terindah bagi kami. Bagi yang berkenan, tanda kasih dapat disampaikan melalui rekening berikut.",
+      "Kehadiran dan doa restu Anda adalah hadiah terindah bagi kami. Namun, apabila ingin memberikan tanda kasih dapat disampaikan melalui rekening berikut.",
     copyAccount: "Salin No. Rekening",
     copied: "Tersalin",
     wishesTitle: "Ucapan & Doa",
@@ -212,6 +242,11 @@ export const COPY: Record<
     coverSubtitle: "The Wedding of",
     coverOpenBtn: "Open Invitation",
     coverScriptTitle: "Wedding Invitation",
+    countdownTitle: "Time until the wedding",
+    countdownDays: "Days",
+    countdownHours: "Hours",
+    countdownMinutes: "Minutes",
+    countdownSeconds: "Seconds",
     eventEyebrow: "YOU ARE CORDIALLY INVITED TO",
     eventHeading: "THE WEDDING OF",
     tabCouple: "Couple",
@@ -223,6 +258,7 @@ export const COPY: Record<
     dockCalendar: "Save Date",
     dockGift: "Gift",
     dockWishes: "Wishes",
+    dockCheckIn: "Check-in",
     draftBadge: "DRAFT",
     draftGiftNotice:
       "Digital gift details are currently in draft mode. Account numbers can be finalized before sending invitations.",
@@ -251,6 +287,11 @@ export const COPY: Record<
     venueOpenMaps: "Open in Google Maps",
     venueCopyAddress: "Copy Address",
     venueQrCaption: "Scan QR for directions",
+    checkInTitle: "Check-in Pass",
+    checkInInstruction:
+      "Show this QR at check-in. It contains only your invitation ID.",
+    checkInUnavailable:
+      "Open your personalized invitation link to access your check-in pass.",
     calendarTitle: "Save the Date",
     calendarGoogle: "Google Calendar",
     calendarIcs: "Download .ics",

@@ -6,8 +6,9 @@ Built with **Next.js 15 (App Router, `standalone`)**, **TypeScript**, **Tailwind
 
 ---
 
-## Preview
+## Original 3-Slide Design Preview
 
+The screenshots below show the original design before the couple portrait and gallery pages were added.
 ### Desktop (`1440×900`)
 <table>
   <tr>
@@ -51,20 +52,27 @@ Built with **Next.js 15 (App Router, `standalone`)**, **TypeScript**, **Tailwind
 
 ## Features
 
-- **Full-Bleed 3-Slide Experience (Zero Page Scroll):**
-  1. **Slide 1 — Monogram Cover:** Giant crimson lily with **Sloop Script** `A` & `S` monogram, personalized guest greeting, and a 1-tap **Open Invitation** gate.
-  2. **Slide 2 — Couple & Families:** Engraved rose with curved Sloop Script *"Undangan Pernikahan"*, asymmetric **New Icon Serif Condensed** typography, parent credits, and vine filigree.
-  3. **Slide 3 — Event, Venue & QR:** Lush botanical framing, giant crimson lily with dead-center pollen, arched *"THE WEDDING OF / SALMA & ABY"*, conditional **Akad Nikah / Resepsi** layout per guest, venue details, and interactive Google Maps QR.
+- **Full-Bleed 5-Slide Experience (Zero Page Scroll):**
+  1. **Slide 1 — Monogram Cover:** Wedding countdown, giant rotating crimson lily with **Sloop Script** `S` & `A` monogram, personalized guest greeting, and a 1-tap **Open Invitation** gate.
+  2. **Slide 2 — Couple & Families:** Engraved botanical rose with curved script, full names, and family credits.
+  3. **Slide 3 — Photo Gallery:** Interactive 12-photo rotating story carousel (`gallery-01.webp`–`gallery-12.webp`) with GPU-accelerated transitions and bilingual captions.
+  4. **Slide 4 — Event, Venue & QR:** Lush botanical framing, crimson lily with dead-center pollen, arched *"THE WEDDING OF / SALMA & ABY"*, conditional **Akad Nikah / Resepsi** layout per guest, venue details, and interactive Google Maps QR.
+  5. **Slide 5 — Wishes & Gifts:** Auto-scrolling guest wishes feed and copyable digital gift accounts.
 - **Multi-Guest UUID Routing (`/[uuid]`):**
   - Reads live guest data from the **`Guest List Master`** tab in Google Sheets (`No`, `Name`, `Side`, `Category`, `Event`, `Contacts`, `Tag`, `Pax`, `UUID`, `Hash`).
   - Handles URL-encoded UUIDs (e.g., `5Om%20Iwan%20%26%20Keluarga`) and query aliases (`/?to=<uuid>` / `/?id=<uuid>`).
   - Generates dynamic per-guest Open Graph / WhatsApp link preview metadata.
-- **Live Attendance & RSVP Tracking:**
+- **Live Attendance, Check-in QR & RSVP Tracking:**
   - Pre-fills guest name, allowed seat quota (`Pax`), and invited session(s).
+  - Generates a personalized Check-in QR pass modal per guest UUID.
   - Writes `RSVP Status`, `Attending Pax`, `Attending Session`, `Message`, and `RSVP Updated At` directly back to `Guest List Master` via the Google Sheets API.
 - **Bilingual (`ID` / `EN`) + Floating Action Dock:**
   - Instant Indonesian / English toggle.
-  - Keyboard-safe modals/bottom-sheets for **RSVP**, **Venue / Maps / Calendar (`.ics` + Google Calendar)**, and **Draft-flagged Gift & Wishes**.
+  - Keyboard-safe modals/bottom-sheets for **RSVP**, **Check-in Pass**, **Venue / Maps / Calendar (`.ics` + Google Calendar)**, **Gift**, and **Wishes**.
+
+## Gallery Photo Assets
+
+Optimized WebP gallery assets live in `public/images/photos/gallery-01.webp` through `gallery-12.webp` (with `gallery-10.webp` as an animated WebP), plus SVG fallbacks in `public/images/photos/placeholders/`.
 
 ---
 
@@ -98,7 +106,7 @@ cp .env.example .env.local
 
 Default `.env.local` values:
 ```env
-GOOGLE_SHEET_ID=1dlAkUqPwXhI30ihfyvFpslrnfZKZMqb5c7iGXNgbbW0
+GOOGLE_SHEET_ID=<YOUR_GOOGLE_SHEET_ID>
 GOOGLE_SHEET_TAB="Guest List Master"
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
 NEXT_PUBLIC_DRAFT_FEATURES=true
@@ -121,7 +129,7 @@ Open your browser and test different guest routes:
 
 ### 4. Local Verification Checklist
 - **Responsive Zero-Scroll Check:** Test in DevTools across Mobile (`375×667`, `390×844`), iPad (`768×1024`, `1180×820`), and Laptop (`1280×720`, `1440×900`) — verify zero page scroll and centered lily pollen.
-- **Navigation:** Confirm Slide 1 requires clicking **Buka Undangan / Open Invitation**, then test arrow keys (`←`/`→`), top progress bars, and mobile touch swipes on Slides 2 & 3.
+- **Navigation:** Confirm Slide 1 requires clicking **Buka Undangan / Open Invitation**, then test arrow keys (`←`/`→`), top progress bars, and mobile touch swipes across Slides 2–4.
 - **Modals & i18n:** Toggle `ID`/`EN`, submit & edit an RSVP, test Google Maps / Copy Address / `.ics` download, and verify `DRAFT` badges on Gift & Wishes.
 - **Typecheck & Production Build:**
   ```bash

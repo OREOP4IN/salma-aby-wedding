@@ -1,15 +1,19 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ChevronLeft, ChevronRight, MailOpen } from "lucide-react";
 import { BotanicalBorder } from "./BotanicalBorder";
 import { AtmosphericOverlay } from "./AtmosphericOverlay";
+import { PhotoFrame } from "./PhotoFrame";
 import { ActionDock } from "./ActionDock";
 import { RsvpModal } from "./modals/RsvpModal";
 import { VenueModal } from "./modals/VenueModal";
 import { GiftModal } from "./modals/GiftModal";
 import { WishesModal } from "./modals/WishesModal";
+import { CheckInPassModal } from "./modals/CheckInPassModal";
+import { WeddingCountdown } from "./WeddingCountdown";
+import { WishesAndGiftsPage } from "./WishesAndGiftsPage";
 import type {
   ActiveModal,
   GuestRecord,
@@ -23,7 +27,146 @@ interface SlideshowStageProps {
   initialWishes?: WishNote[];
 }
 
-const TOTAL_SLIDES = 3;
+const TOTAL_SLIDES = 5;
+const GALLERY_EASE = [0.22, 1, 0.36, 1] as const;
+
+interface GalleryCardCustom {
+  dir: 1 | -1;
+  spread: number;
+  position: -1 | 0 | 1;
+}
+
+const galleryCardVariants = {
+  enter: ({ dir, spread }: GalleryCardCustom) => ({
+    x: `${dir > 0 ? spread * 1.55 : -spread * 1.55}%`,
+    scale: 0.72,
+    rotateY: dir > 0 ? -24 : 24,
+    opacity: 0,
+  }),
+  center: ({ position, spread }: GalleryCardCustom) => ({
+    x: `${position * spread}%`,
+    scale: position === 0 ? 1.05 : 0.85,
+    rotateY: position === 0 ? 0 : position > 0 ? -14 : 14,
+    opacity: position === 0 ? 1 : 0.72,
+  }),
+  exit: ({ dir, spread }: GalleryCardCustom) => ({
+    x: `${dir > 0 ? -spread * 1.55 : spread * 1.55}%`,
+    scale: 0.72,
+    rotateY: dir > 0 ? 24 : -24,
+    opacity: 0,
+  }),
+};
+
+const GALLERY_PHOTOS = [
+  {
+    src: "/images/photos/gallery-01.webp",
+    placeholderSrc: "/images/photos/placeholders/gallery-01.svg",
+    alt: "Salma and Aby, gallery photograph one",
+    caption: {
+      id: "2016. Where the plot began: SMAN 8 Jakarta, brought together by Perwakilan Kelas regen & Kemasyarakatan.",
+      en: "2016. Where the plot began: SMAN 8 Jakarta, brought together by Perwakilan Kelas regen & Kemasyarakatan.",
+    },
+  },
+  {
+    src: "/images/photos/gallery-02.webp",
+    placeholderSrc: "/images/photos/placeholders/gallery-02.svg",
+    alt: "Salma and Aby, gallery photograph two",
+    caption: {
+      id: "A 'mentor and mentee' dinner session—spoiler alert: feelings were definitely blooming.",
+      en: "A 'mentor and mentee' dinner session—spoiler alert: feelings were definitely blooming.",
+    },
+  },
+  {
+    src: "/images/photos/gallery-03.webp",
+    placeholderSrc: "/images/photos/placeholders/gallery-03.svg",
+    alt: "Salma and Aby, gallery photograph three",
+    caption: {
+      id: "2017. A chapter filled with affection, unfinished conversations, and an unexpected goodbye. Not every ending comes with proper closure, our first relationship era came to an end.",
+      en: "2017. A chapter filled with affection, unfinished conversations, and an unexpected goodbye. Not every ending comes with proper closure, our first relationship era came to an end.",
+    },
+  },
+  {
+    src: "/images/photos/gallery-04.webp",
+    placeholderSrc: "/images/photos/placeholders/gallery-01.svg",
+    alt: "Salma and Aby, gallery photograph four",
+    caption: {
+      id: "2023. What seemed like an ordinary reunion turned into a second chance at the love story we once left behind.",
+      en: "2023. What seemed like an ordinary reunion turned into a second chance at the love story we once left behind.",
+    },
+  },
+  {
+    src: "/images/photos/gallery-05.webp",
+    placeholderSrc: "/images/photos/placeholders/gallery-02.svg",
+    alt: "Salma and Aby, gallery photograph five",
+    caption: {
+      id: "2024. Who said we outgrew our high school uniforms?",
+      en: "2024. Who said we outgrew our high school uniforms?",
+    },
+  },
+  {
+    src: "/images/photos/gallery-06.webp",
+    placeholderSrc: "/images/photos/placeholders/gallery-03.svg",
+    alt: "Salma and Aby, gallery photograph six",
+    caption: {
+      id: "2025. Aby's graduation—officially supported by his #1 cheerleader, Salma.",
+      en: "2025. Aby's graduation—officially supported by his #1 cheerleader, Salma.",
+    },
+  },
+  {
+    src: "/images/photos/gallery-07.webp",
+    placeholderSrc: "/images/photos/placeholders/gallery-01.svg",
+    alt: "Salma and Aby, gallery photograph seven",
+    caption: {
+      id: "2026. Our 3rd Anniversary!",
+      en: "2026. Our 3rd Anniversary!",
+    },
+  },
+  {
+    src: "/images/photos/gallery-08.webp",
+    placeholderSrc: "/images/photos/placeholders/gallery-02.svg",
+    alt: "Salma and Aby, gallery photograph eight",
+    caption: {
+      id: "Serving Javanese heritage.",
+      en: "Serving Javanese heritage.",
+    },
+  },
+  {
+    src: "/images/photos/gallery-09.webp",
+    placeholderSrc: "/images/photos/placeholders/gallery-03.svg",
+    alt: "Salma and Aby, gallery photograph nine",
+    caption: {
+      id: "August 5th, Salma with her proposal bouquet (spoiler: she said yes!).",
+      en: "August 5th, Salma with her proposal bouquet (spoiler: she said yes!).",
+    },
+  },
+  {
+    src: "/images/photos/gallery-10.webp",
+    placeholderSrc: "/images/photos/placeholders/gallery-01.svg",
+    alt: "Salma and Aby, gallery photograph ten",
+    caption: {
+      id: "Something blue, something true: Aby popping the big question with a blue feather.",
+      en: "Something blue, something true: Aby popping the big question with a blue feather.",
+    },
+  },
+  {
+    src: "/images/photos/gallery-11.webp",
+    placeholderSrc: "/images/photos/placeholders/gallery-02.svg",
+    alt: "Salma and Aby, gallery photograph eleven",
+    caption: {
+      id: "Officially engaged on 10/10—a 10/10 match counting down to becoming one.",
+      en: "Officially engaged on 10/10—a 10/10 match counting down to becoming one.",
+    },
+  },
+  {
+    src: "/images/photos/gallery-12.webp",
+    placeholderSrc: "/images/photos/placeholders/gallery-03.svg",
+    alt: "Salma and Aby, gallery photograph twelve",
+    caption: {
+      id: "On to the next chapter of our story—together, forever.",
+      en: "On to the next chapter of our story—together, forever.",
+    },
+  },
+] as const;
 
 export function SlideshowStage({
   initialGuest,
@@ -33,17 +176,86 @@ export function SlideshowStage({
   const [lang, setLang] = useState<Language>("id");
   const [activeModal, setActiveModal] = useState<ActiveModal>(null);
   const [guest, setGuest] = useState<GuestRecord>(initialGuest);
+  const [galleryState, setGalleryState] = useState<{
+    index: number;
+    direction: 1 | -1;
+  }>({ index: 0, direction: 1 });
+  const [gallerySpread, setGallerySpread] = useState(70);
   const [wishes, setWishes] = useState<WishNote[]>(
     initialWishes && initialWishes.length > 0
       ? initialWishes
       : WEDDING_CONFIG.draftWishes
   );
 
+  const galleryIndex = galleryState.index;
+  const galleryDirection = galleryState.direction;
+
   const touchStartX = useRef<number | null>(null);
   const touchStartY = useRef<number | null>(null);
+  const suppressTapUntil = useRef(0);
+  const prefersReducedMotion = useReducedMotion();
 
   const t = COPY[lang];
   const { couple, event, venue } = WEDDING_CONFIG;
+
+  const selectGalleryPhoto = useCallback(
+    (nextIndex: number, dir?: 1 | -1) => {
+      setGalleryState((prev) => {
+        if (prev.index === nextIndex) return prev;
+        if (dir) return { index: nextIndex, direction: dir };
+        const forwardSteps =
+          (nextIndex - prev.index + GALLERY_PHOTOS.length) %
+          GALLERY_PHOTOS.length;
+        const direction: 1 | -1 =
+          forwardSteps <= GALLERY_PHOTOS.length / 2 ? 1 : -1;
+        return { index: nextIndex, direction };
+      });
+    },
+    []
+  );
+
+  // Responsive horizontal spread (% of card width) for GPU-only carousel transforms
+  useEffect(() => {
+    const smMq = window.matchMedia("(min-width: 640px)");
+    const mdMq = window.matchMedia("(min-width: 768px)");
+    const updateSpread = () => {
+      if (mdMq.matches) setGallerySpread(108);
+      else if (smMq.matches) setGallerySpread(94);
+      else setGallerySpread(68);
+    };
+    updateSpread();
+    smMq.addEventListener("change", updateSpread);
+    mdMq.addEventListener("change", updateSpread);
+    return () => {
+      smMq.removeEventListener("change", updateSpread);
+      mdMq.removeEventListener("change", updateSpread);
+    };
+  }, []);
+
+  // Auto-advance gallery every 8s (resets cleanly whenever user switches photos)
+  useEffect(() => {
+    if (slideIndex !== 2 || prefersReducedMotion) return;
+    const timerId = window.setInterval(() => {
+      setGalleryState((current) => ({
+        index: (current.index + 1) % GALLERY_PHOTOS.length,
+        direction: 1,
+      }));
+    }, 8000);
+    return () => window.clearInterval(timerId);
+  }, [slideIndex, galleryIndex, prefersReducedMotion]);
+
+  // Preload adjacent gallery images ahead of transitions so frames never hitch
+  useEffect(() => {
+    if (slideIndex < 1 || slideIndex > 2) return;
+    const offsets = slideIndex === 1 ? [0, 1, -1] : [-2, -1, 1, 2];
+    const total = GALLERY_PHOTOS.length;
+    for (const offset of offsets) {
+      const idx = (galleryIndex + offset + total) % total;
+      const img = new window.Image();
+      img.decoding = "async";
+      img.src = GALLERY_PHOTOS[idx].src;
+    }
+  }, [slideIndex, galleryIndex]);
 
   const goToSlide = useCallback((nextIndex: number) => {
     setSlideIndex(Math.max(0, Math.min(TOTAL_SLIDES - 1, nextIndex)));
@@ -94,9 +306,34 @@ export function SlideshowStage({
     touchStartY.current = null;
 
     if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      suppressTapUntil.current = Date.now() + 400;
       if (dx < 0) nextSlide();
       else prevSlide();
     }
+  }
+
+  function handleStoryTap(e: React.MouseEvent<HTMLElement>) {
+    if (
+      activeModal ||
+      slideIndex === 0 ||
+      !window.matchMedia("(max-width: 767px)").matches ||
+      Date.now() < suppressTapUntil.current
+    ) {
+      return;
+    }
+
+    const target = e.target;
+    if (
+      !(target instanceof Element) ||
+      target.closest(
+        "button, a, input, select, textarea, [role='button'], [data-no-story-tap='true']"
+      )
+    ) {
+      return;
+    }
+
+    if (e.clientX < e.currentTarget.clientWidth / 2) prevSlide();
+    else nextSlide();
   }
 
   const displayName = guest.name || t.coverFallbackGuest;
@@ -115,6 +352,7 @@ export function SlideshowStage({
     <main
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
+      onClick={handleStoryTap}
       className="canva-paper fixed inset-0 flex h-[100dvh] w-screen flex-col justify-between overflow-hidden select-none"
       style={{
         paddingTop: "max(12px, env(safe-area-inset-top))",
@@ -132,10 +370,10 @@ export function SlideshowStage({
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 z-[2] overflow-hidden"
       >
-        {/* Slides 0 & 2: Full-bleed blush garden rose frame */}
+        {/* Cover, gallery, and event use the full-bleed blush garden rose frame */}
         <motion.div
           initial={false}
-          animate={{ opacity: slideIndex === 0 || slideIndex === 2 ? 1 : 0 }}
+          animate={{ opacity: slideIndex === 1 ? 0 : 1 }}
           transition={{ duration: 0.45, ease: "easeInOut" }}
           className="absolute inset-0"
         >
@@ -152,8 +390,9 @@ export function SlideshowStage({
           {/* Enlarged Rose Engraving Container — Gracefully curved script anchored inside */}
           <div className="absolute top-[74px] -left-[4%] w-[clamp(220px,60vw,310px)] aspect-square md:top-[4%] md:left-[2%] md:w-[clamp(340px,38vw,540px)]">
             <img
-              src="/images/ornaments/rose-engraving.png"
+              src="/images/ornaments/rose-engraving.webp"
               alt=""
+              decoding="async"
               className="h-full w-full object-contain opacity-50 mix-blend-screen"
             />
             <svg
@@ -187,30 +426,35 @@ export function SlideshowStage({
 
           {/* Enlarged Bottom-Right Engraved Vine Scrollwork */}
           <img
-            src="/images/ornaments/vine-ornament.png"
+            src="/images/ornaments/vine-ornament.webp"
             alt=""
+            decoding="async"
             className="absolute -right-[2%] -bottom-[3%] w-[clamp(220px,38vw,520px)] h-auto opacity-75"
           />
         </motion.div>
 
-        {/* Slide 2 (Event): Giant Crimson Lily + Dead-Center Pollen locked in ONE coordinate box */}
+        {/* Slide 4 (Event): Giant Crimson Lily + Dead-Center Pollen */}
         <motion.div
           initial={false}
-          animate={{ opacity: slideIndex === 2 ? 1 : 0 }}
+          animate={{ opacity: slideIndex === 3 ? 1 : 0 }}
           transition={{ duration: 0.45, ease: "easeInOut" }}
-          className="absolute inset-0 flex items-center justify-center"
+          className="event-details-lily-wrap absolute inset-0 flex justify-center"
         >
-          <div className="relative flex aspect-square h-[min(78dvh,740px)] w-[min(92vw,740px)] items-center justify-center">
+          <div className="event-details-lily relative flex aspect-square w-[min(56vw,210px)] items-center justify-center sm:h-[min(34dvh,320px)] sm:w-[min(34vw,320px)] sm:-translate-y-4">
             <img
-              src="/images/ornaments/lily-red.png"
+              src="/images/ornaments/lily-red.webp"
               alt=""
-              className="h-full w-full object-contain opacity-92 drop-shadow-[0_18px_38px_rgba(0,0,0,0.42)]"
+              decoding="async"
+              className={`h-full w-full object-contain opacity-[0.36] drop-shadow-[0_18px_38px_rgba(0,0,0,0.24)] ${
+                !prefersReducedMotion ? "lily-spin" : ""
+              } ${slideIndex !== 3 ? "lily-spin-paused" : ""}`}
             />
             {/* Center Pollen — locked to exact 50%/50% heart of the lily on ALL screen sizes */}
             {isBoth && (
               <img
-                src="/images/ornaments/lily-line-small.png"
+                src="/images/ornaments/lily-line-small.webp"
                 alt=""
+                decoding="async"
                 className="absolute top-1/2 left-1/2 w-[clamp(34px,6.2vw,62px)] -translate-x-1/2 -translate-y-1/2 opacity-92 drop-shadow-[0_2px_8px_rgba(0,0,0,0.35)]"
               />
             )}
@@ -227,9 +471,9 @@ export function SlideshowStage({
           <div
             role="tablist"
             aria-label="Slideshow progress"
-            className="grid w-full grid-cols-3 gap-2"
+            className="grid w-full grid-cols-5 gap-2"
           >
-            {[0, 1, 2].map((idx) => {
+            {[0, 1, 2, 3, 4].map((idx) => {
               const isCurrent = idx === slideIndex;
               const isPassed = idx < slideIndex;
               return (
@@ -257,10 +501,10 @@ export function SlideshowStage({
           </div>
         )}
 
-        <div className="flex items-center justify-between gap-3">
+        <div className="relative flex items-center justify-between gap-3">
           <div className="min-w-0">
             {slideIndex === 0 ? (
-              <span className="font-sans tabular-nums text-[clamp(0.85rem,1.4vw,1.05rem)] tracking-[0.22em] text-champagne/90">
+              <span className="font-sans tabular-nums absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-[clamp(0.85rem,1.4vw,1.05rem)] tracking-[0.22em] text-champagne/90">
                 {event.dateDot}
               </span>
             ) : (
@@ -334,13 +578,19 @@ export function SlideshowStage({
               aria-label="Cover slide"
               className="flex h-full w-full flex-col items-center justify-center px-6 text-center"
             >
+              <WeddingCountdown targetDate={event.dateISO} lang={lang} />
+
               {/* Giant Painterly Crimson Lily + Centered Pollen + Symmetrical A / S Monogram */}
-              <div className="relative flex aspect-square w-[min(86vw,470px)] max-h-[50dvh] items-center justify-center">
+              <div className="cover-lily-size relative flex aspect-square w-[min(86vw,470px)] items-center justify-center">
                 <img
-                  src="/images/ornaments/lily-red.png"
+                  src="/images/ornaments/lily-red.webp"
                   alt=""
                   aria-hidden="true"
-                  className="h-full w-full object-contain opacity-95 drop-shadow-[0_18px_36px_rgba(0,0,0,0.42)]"
+                  fetchPriority="high"
+                  decoding="async"
+                  className={`h-full w-full object-contain opacity-95 drop-shadow-[0_18px_36px_rgba(0,0,0,0.42)] ${
+                    !prefersReducedMotion ? "lily-spin" : ""
+                  }`}
                 />
                 {/* Mathematically centered 3-column real Sloop Script monogram over the lily heart */}
                 <div
@@ -352,13 +602,16 @@ export function SlideshowStage({
                     style={{
                       fontSize: "clamp(5.2rem, 16vw, 9.8rem)",
                       lineHeight: 0.85,
+                      position: "relative",
+                      left: "clamp(-52px, -6vw, -24px)",
                     }}
                   >
-                    A
+                    S
                   </span>
                   <img
-                    src="/images/ornaments/lily-line-small.png"
+                    src="/images/ornaments/lily-line-small.webp"
                     alt=""
+                    decoding="async"
                     className="w-[clamp(28px,5.2vw,48px)] opacity-92"
                   />
                   <span
@@ -366,9 +619,11 @@ export function SlideshowStage({
                     style={{
                       fontSize: "clamp(5.2rem, 16vw, 9.8rem)",
                       lineHeight: 0.85,
+                      position: "relative",
+                      left: "clamp(-24px, -2vw, -12px)",
                     }}
                   >
-                    S
+                    A
                   </span>
                 </div>
               </div>
@@ -410,17 +665,14 @@ export function SlideshowStage({
               aria-label="Couple slide"
               className="relative flex h-full w-full flex-col justify-center px-6 sm:px-16"
             >
-              {/* Date Stamp Top-Right inside the slide coordinate frame */}
               <span
                 aria-hidden="true"
-                className="font-sans tabular-nums pointer-events-none absolute top-1 right-4 sm:right-14 text-[clamp(1rem,2vw,1.6rem)] tracking-[0.18em] text-champagne/90"
+                className="font-sans tabular-nums pointer-events-none absolute top-1 left-1/2 -translate-x-1/2 text-[clamp(1rem,2vw,1.6rem)] tracking-[0.18em] text-champagne/90"
               >
                 {event.dateDot}
               </span>
 
-              {/* Center Asymmetric Editorial Composition */}
-              <div className="mx-auto flex w-full max-w-[980px] flex-col gap-8 sm:gap-12">
-                {/* Bride — Shifted Right */}
+              <div className="relative z-10 mx-auto flex w-full max-w-[980px] flex-col gap-8 sm:gap-12">
                 <div className="flex flex-col items-end text-right">
                   <div className="flex items-baseline justify-end">
                     <span
@@ -450,7 +702,6 @@ export function SlideshowStage({
                   </p>
                 </div>
 
-                {/* Groom — Shifted Left with "&" */}
                 <div className="flex flex-col items-start text-left">
                   <div className="flex items-baseline gap-4 sm:gap-7">
                     <span
@@ -501,11 +752,132 @@ export function SlideshowStage({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.38, ease: "easeInOut" }}
+              aria-label="Photo gallery"
+              className="flex h-full w-full items-center justify-center px-6 sm:px-14"
+            >
+              <div className="flex w-full max-w-[1120px] flex-col items-center gap-[clamp(6px,1.3dvh,14px)]">
+                <div className="shrink-0 text-center md:-translate-y-4">
+                  <p className="font-sans text-[clamp(0.62rem,1vw,0.78rem)] uppercase tracking-[0.28em] text-champagne-muted">
+                    {lang === "id" ? "KISAH KAMI" : "OUR STORY"}
+                  </p>
+                  <h2 className="mt-1 font-script text-[clamp(2rem,5vw,3.4rem)] leading-none text-champagne-light">
+                    Moments of Us
+                  </h2>
+                </div>
+
+                <div
+                  role="group"
+                  aria-roledescription="carousel"
+                  aria-label={
+                    lang === "id" ? "Galeri foto berputar" : "Rotating photo gallery"
+                  }
+                  className="relative flex h-[min(45dvh,420px)] w-full max-w-[1120px] shrink-0 items-center justify-center sm:h-[min(48dvh,450px)] md:h-[min(50dvh,460px)]"
+                  style={{ perspective: "1100px" }}
+                >
+                  <AnimatePresence
+                    initial={false}
+                    custom={{
+                      dir: galleryDirection,
+                      spread: gallerySpread,
+                      position: 0,
+                    }}
+                  >
+                    {([-1, 0, 1] as const).map((position) => {
+                      const index =
+                        (galleryIndex + position + GALLERY_PHOTOS.length) %
+                        GALLERY_PHOTOS.length;
+                      const photo = GALLERY_PHOTOS[index];
+                      const isActive = position === 0;
+
+                      return (
+                        <motion.button
+                          key={photo.src}
+                          custom={{
+                            dir: galleryDirection,
+                            spread: gallerySpread,
+                            position,
+                          }}
+                          variants={galleryCardVariants}
+                          initial="enter"
+                          animate="center"
+                          exit="exit"
+                          type="button"
+                          aria-label={
+                            lang === "id"
+                              ? `Tampilkan foto ${index + 1}`
+                              : `Show photo ${index + 1}`
+                          }
+                          aria-pressed={isActive}
+                          onClick={() =>
+                            selectGalleryPhoto(
+                              index,
+                              position === 0 ? undefined : position
+                            )
+                          }
+                          transition={{
+                            duration: prefersReducedMotion ? 0.15 : 0.82,
+                            ease: GALLERY_EASE,
+                          }}
+                          className="gallery-photo-card absolute aspect-[2/3] w-[clamp(180px,46vw,280px)] appearance-none rounded-[1.35rem] border border-champagne/45 bg-forest-deep/80 p-1.5 shadow-[0_18px_38px_rgba(0,0,0,0.48)] sm:aspect-[3/4] sm:w-[clamp(200px,32vw,240px)] md:aspect-[3/4] md:w-[clamp(280px,24vw,320px)]"
+                          style={{
+                            zIndex: isActive ? 3 : 1,
+                            transformStyle: "preserve-3d",
+                            backfaceVisibility: "hidden",
+                            willChange: "transform, opacity",
+                          }}
+                        >
+                          <PhotoFrame
+                            src={photo.src}
+                            placeholderSrc={photo.placeholderSrc}
+                            alt={photo.alt}
+                            priority={isActive}
+                            className="h-full w-full rounded-[1rem] object-cover"
+                          />
+                        </motion.button>
+                      );
+                    })}
+                  </AnimatePresence>
+                </div>
+
+                {/* Fixed-height caption slot so multi-line text never shifts the carousel above */}
+                <div className="flex h-[6.25rem] w-full max-w-[min(86vw,34rem)] shrink-0 items-center justify-center overflow-hidden sm:h-[4.75rem] md:h-[4.5rem]">
+                  <AnimatePresence mode="wait" initial={false}>
+                    <motion.p
+                      key={galleryIndex}
+                      initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 5 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: prefersReducedMotion ? 0 : -5 }}
+                      transition={{
+                        duration: prefersReducedMotion ? 0.1 : 0.3,
+                        ease: GALLERY_EASE,
+                      }}
+                      aria-live="polite"
+                      className="text-center font-sans text-[clamp(0.74rem,1.2vw,0.92rem)] leading-snug tracking-[0.04em] text-champagne/90"
+                    >
+                      {GALLERY_PHOTOS[galleryIndex].caption[lang]}
+                    </motion.p>
+                  </AnimatePresence>
+                </div>
+
+                <p className="shrink-0 font-sans text-[0.65rem] uppercase tracking-[0.2em] text-champagne/75">
+                  SALMA &amp; ABY · {event.dateDot}
+                </p>
+              </div>
+            </motion.section>
+          )}
+
+          {slideIndex === 3 && (
+            <motion.section
+              key="slide-3"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.38, ease: "easeInOut" }}
               aria-label="Event details slide"
               className="relative flex h-full w-full flex-col items-center justify-between px-6 py-1 text-center sm:px-14"
             >
               {/* Top Header */}
-              <div className="flex flex-col items-center">
+              <div className="mt-[clamp(2.5rem,7dvh,3.5rem)] flex flex-col items-center sm:mt-0">
                 <p className="font-sans text-[clamp(0.65rem,1.3vw,0.88rem)] font-medium uppercase tracking-[0.24em] text-champagne-light/95 drop-shadow-[0_1px_5px_rgba(0,0,0,0.5)]">
                   {t.eventEyebrow}
                 </p>
@@ -567,24 +939,23 @@ export function SlideshowStage({
               <div className="pointer-events-none fixed inset-0 z-20 flex items-center justify-center px-4">
                 <div className="flex w-full max-w-[760px] items-center justify-center">
                   {isBoth ? (
-                    <div className="grid w-full grid-cols-[1fr_clamp(64px,13vw,150px)_1fr] items-center">
+                    <div className="event-details-sessions flex w-full translate-y-[clamp(42px,12.3vh,104px)] flex-col items-center gap-8 sm:translate-y-0 sm:grid sm:grid-cols-[1fr_clamp(64px,13vw,150px)_1fr] sm:gap-0">
                       <div className="flex flex-col items-center">
-                        <h3 className="font-sans text-[clamp(0.95rem,2vw,1.38rem)] font-normal uppercase tracking-[0.16em] text-champagne-light drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)]">
+                        <h3 className="font-sans text-[clamp(0.78rem,3.8vw,1.38rem)] font-normal uppercase tracking-[0.12em] text-champagne-light drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)] sm:text-[clamp(0.95rem,2vw,1.38rem)] sm:tracking-[0.16em]">
                           {event.sessions.akad.titleId}
                         </h3>
-                        <p className="mt-1.5 tabular-nums font-sans text-[clamp(0.82rem,1.55vw,1.1rem)] font-normal tracking-[0.1em] text-champagne-light/95 drop-shadow-[0_1px_5px_rgba(0,0,0,0.65)]">
+                        <p className="mt-1.5 whitespace-nowrap tabular-nums font-sans text-[clamp(0.82rem,1.55vw,1.1rem)] font-normal tracking-[0.1em] text-champagne-light/95 drop-shadow-[0_1px_5px_rgba(0,0,0,0.65)]">
                           {event.sessions.akad.time}
                         </p>
                       </div>
 
-                      {/* Empty center spacer so Akad & Resepsi cleanly frame the locked lily pollen */}
-                      <div aria-hidden="true" />
+                      <div aria-hidden="true" className="hidden md:block" />
 
                       <div className="flex flex-col items-center">
-                        <h3 className="font-sans text-[clamp(0.95rem,2vw,1.38rem)] font-normal uppercase tracking-[0.16em] text-champagne-light drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)]">
+                        <h3 className="font-sans text-[clamp(0.78rem,3.8vw,1.38rem)] font-normal uppercase tracking-[0.12em] text-champagne-light drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)] sm:text-[clamp(0.95rem,2vw,1.38rem)] sm:tracking-[0.16em]">
                           {event.sessions.resepsi.titleId}
                         </h3>
-                        <p className="mt-1.5 tabular-nums font-sans text-[clamp(0.82rem,1.55vw,1.1rem)] font-normal tracking-[0.1em] text-champagne-light/95 drop-shadow-[0_1px_5px_rgba(0,0,0,0.65)]">
+                        <p className="mt-1.5 whitespace-nowrap tabular-nums font-sans text-[clamp(0.82rem,1.55vw,1.1rem)] font-normal tracking-[0.1em] text-champagne-light/95 drop-shadow-[0_1px_5px_rgba(0,0,0,0.65)]">
                           {event.sessions.resepsi.time}
                         </p>
                       </div>
@@ -592,9 +963,10 @@ export function SlideshowStage({
                   ) : (
                     <div className="grid w-full max-w-[680px] grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-8">
                       <img
-                        src="/images/ornaments/lily-line-small.png"
+                        src="/images/ornaments/lily-line-small.webp"
                         alt=""
                         aria-hidden="true"
+                        decoding="async"
                         className="justify-self-end w-[clamp(26px,4.8vw,44px)] opacity-90 drop-shadow-[0_2px_6px_rgba(0,0,0,0.4)]"
                       />
                       <div className="flex flex-col items-center px-2">
@@ -606,9 +978,10 @@ export function SlideshowStage({
                         </p>
                       </div>
                       <img
-                        src="/images/ornaments/lily-line-small.png"
+                        src="/images/ornaments/lily-line-small.webp"
                         alt=""
                         aria-hidden="true"
+                        decoding="async"
                         className="justify-self-start w-[clamp(26px,4.8vw,44px)] opacity-90 drop-shadow-[0_2px_6px_rgba(0,0,0,0.4)]"
                       />
                     </div>
@@ -617,12 +990,12 @@ export function SlideshowStage({
               </div>
 
               {/* Bottom Venue + QR */}
-              <div className="flex flex-col items-center gap-2 pb-1">
-                <div className="drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)]">
-                  <p className="font-sans text-[clamp(0.95rem,1.8vw,1.22rem)] font-normal uppercase tracking-[0.18em] text-champagne-light leading-tight">
+              <div className="event-details-venue mb-[clamp(3rem,8dvh,4rem)] flex w-full max-w-[360px] items-center justify-between gap-3 rounded-2xl border border-champagne/25 bg-forest-deep/45 px-3 py-2 backdrop-blur-sm md:mb-0 md:w-auto md:max-w-none md:flex-col md:items-center md:gap-2 md:rounded-none md:border-0 md:bg-transparent md:px-0 md:py-0 md:pb-1 md:backdrop-blur-none">
+                <div className="min-w-0 flex-1 text-center drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)] md:flex-none">
+                  <p className="font-sans text-[clamp(0.82rem,1.8vw,1.22rem)] font-normal uppercase leading-tight tracking-[0.1em] text-champagne-light md:text-[clamp(0.95rem,1.8vw,1.22rem)] md:tracking-[0.18em]">
                     {venue.nameLine1} {venue.nameLine2}
                   </p>
-                  <p className="mt-1 max-w-[40ch] font-sans text-[clamp(0.62rem,1.2vw,0.8rem)] font-medium uppercase tracking-[0.12em] leading-snug text-champagne-light/92">
+                  <p className="mt-1 max-w-none font-sans text-[clamp(0.62rem,1.2vw,0.8rem)] font-medium uppercase tracking-[0.12em] leading-snug text-champagne-light/92 md:max-w-[40ch]">
                     {venue.addressLine1} {venue.addressLine2}{" "}
                     {venue.addressLine3}
                   </p>
@@ -632,22 +1005,40 @@ export function SlideshowStage({
                   type="button"
                   onClick={() => setActiveModal("venue")}
                   aria-label={t.venueOpenMaps}
-                  className="rounded-xl bg-champagne-light/95 p-1.5 shadow-[0_8px_22px_rgba(0,0,0,0.45)] transition-transform hover:scale-105 active:scale-95"
+                  className="shrink-0 rounded-xl bg-champagne-light/95 p-1.5 shadow-[0_8px_22px_rgba(0,0,0,0.45)] transition-transform hover:scale-105 active:scale-95"
                 >
                   <img
                     src={venue.qrAsset}
                     alt="Google Maps QR Code"
-                    className="h-[clamp(56px,11vh,86px)] w-[clamp(56px,11vh,86px)] object-contain"
+                    className="h-[clamp(56px,9vh,72px)] w-[clamp(56px,9vh,72px)] object-contain md:h-[clamp(56px,11vh,86px)] md:w-[clamp(56px,11vh,86px)]"
                   />
                 </button>
               </div>
             </motion.section>
           )}
+
+          {slideIndex === 4 && (
+            <motion.section
+              key="slide-4"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.38, ease: "easeInOut" }}
+              aria-label="Wishes and gifts page"
+              className="h-full w-full"
+            >
+              <WishesAndGiftsPage
+                wishes={wishes}
+                lang={lang}
+                autoScroll={!prefersReducedMotion}
+              />
+            </motion.section>
+          )}
         </AnimatePresence>
       </div>
 
-      {/* Bottom Controls: Subtle Slide Hint on Cover | ActionDock on Slides 1 & 2 */}
-      <footer className="relative z-30 mx-auto flex w-full max-w-[600px] flex-col items-center gap-2 pt-1">
+      {/* Bottom Controls: Subtle Slide Hint on Cover | ActionDock on Invitation Slides */}
+      <footer className="relative z-30 mx-auto flex w-full max-w-[640px] flex-col items-center gap-2 pt-1">
         {slideIndex > 0 ? (
           <div className="flex w-full items-center justify-center gap-2">
             {/* Mobile Prev Button */}
@@ -728,6 +1119,13 @@ export function SlideshowStage({
         open={activeModal === "wishes"}
         onClose={() => setActiveModal(null)}
         wishes={wishes}
+        lang={lang}
+      />
+
+      <CheckInPassModal
+        open={activeModal === "checkin"}
+        onClose={() => setActiveModal(null)}
+        guest={guest}
         lang={lang}
       />
     </main>

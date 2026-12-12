@@ -3,9 +3,12 @@ import type { AttendanceStatus, GuestRecord, WishNote } from "./types";
 import { parseInvitedSessions, WEDDING_CONFIG } from "./weddingConfig";
 
 const SHEETS_API_BASE = "https://sheets.googleapis.com/v4/spreadsheets";
-const DEFAULT_SHEET_ID = "1dlAkUqPwXhI30ihfyvFpslrnfZKZMqb5c7iGXNgbbW0";
 const DEFAULT_SHEET_TAB = "Guest List Master";
 const CACHE_TTL_MS = 60_000;
+
+const ALLOWED_SESSIONS = new Set(["Both", "Akad Nikah", "Resepsi", "None"]);
+const SUSPICIOUS_PATH_RE =
+  /(^\.|\/|\.\.|\\|\.(php|env|ico|txt|xml|json|map|js|css|html|aspx|jsp|cgi|sql|bak|zip|tar|gz)$)/i;
 
 const RSVP_HEADERS = [
   "RSVP Status",
@@ -30,13 +33,39 @@ interface SheetCache {
 let cache: SheetCache | null = null;
 
 function getSheetId(): string {
-  return (process.env.GOOGLE_SHEET_ID || DEFAULT_SHEET_ID).trim();
+  return (process.env.GOOGLE_SHEET_ID || "").trim();
 }
 
 function getSheetTab(): string {
   return (process.env.GOOGLE_SHEET_TAB || DEFAULT_SHEET_TAB)
     .replace(/^["']|["']$/g, "")
     .trim();
+}
+
+/**
+ * Prevents Spreadsheet / CSV formula injection (CWE-1236) when values are
+ * written to Google Sheets or later exported to Excel/CSV.
+ */
+export function sanitizeSheetCell(value: string, maxLength: number): string {
+  const cleaned = value
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "")
+    .replace(/\r\n?/g, "\n")
+    .trim()
+    .slice(0, maxLength);
+
+  if (!cleaned) return "";
+  if (/^[=+\-@\t\r]/.test(cleaned)) {
+    return `'${cleaned}`;
+  }
+  return cleaned;
+}
+
+export function isValidGuestUuidParam(value: string): boolean {
+  const trimmed = value.trim();
+  if (!trimmed || trimmed.length > 128) return false;
+  if (/[\u0000-\u001F\u007F]/.test(trimmed)) return false;
+  if (SUSPICIOUS_PATH_RE.test(trimmed)) return false;
+  return true;
 }
 
 function normalizeUuid(value: string): string {
@@ -86,15 +115,20 @@ async function getAccessToken(): Promise<string | null> {
   }
 }
 
-function parseCsvLine(line: string): string[] {
-  const cells: string[] = [];
+/**
+ * RFC-4180 compliant CSV parser that properly supports quoted multi-line fields
+ * (e.g. guest wishes containing line breaks).
+ */
+function parseCsv(text: string): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = [];
   let current = "";
   let inQuotes = false;
 
-  for (let i = 0; i < line.length; i++) {
-    const ch = line[i];
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
     if (inQuotes) {
-      if (ch === '"' && line[i + 1] === '"') {
+      if (ch === '"' && text[i + 1] === '"') {
         current += '"';
         i++;
       } else if (ch === '"') {
@@ -105,14 +139,29 @@ function parseCsvLine(line: string): string[] {
     } else if (ch === '"') {
       inQuotes = true;
     } else if (ch === ",") {
-      cells.push(current);
+      row.push(current);
+      current = "";
+    } else if (ch === "\r" || ch === "\n") {
+      if (ch === "\r" && text[i + 1] === "\n") i++;
+      row.push(current);
+      if (row.some((cell) => cell.trim().length > 0)) {
+        rows.push(row);
+      }
+      row = [];
       current = "";
     } else {
       current += ch;
     }
   }
-  cells.push(current);
-  return cells;
+
+  if (current.length > 0 || row.length > 0) {
+    row.push(current);
+    if (row.some((cell) => cell.trim().length > 0)) {
+      rows.push(row);
+    }
+  }
+
+  return rows;
 }
 
 function parseRowsToIndex(rawRows: string[][]): {
@@ -213,11 +262,20 @@ async function fetchSheetData(forceRefresh = false): Promise<SheetCache> {
   const sheetId = getSheetId();
   const tab = getSheetTab();
 
+  if (!sheetId) {
+    return {
+      fetchedAt: Date.now(),
+      headers: [],
+      rows: [],
+      source: "fallback",
+    };
+  }
+
   // 1. Prefer authenticated Google Sheets v4 API (Service Account / GCP Cloud Run ADC)
   const token = await getAccessToken();
   if (token) {
     const range = encodeURIComponent(`'${tab}'!A:Z`);
-    const url = `${SHEETS_API_BASE}/${sheetId}/values/${range}`;
+    const url = `${SHEETS_API_BASE}/${encodeURIComponent(sheetId)}/values/${range}`;
     const res = await fetch(url, {
       headers: { Authorization: `Bearer ${token}` },
       cache: "no-store",
@@ -234,34 +292,35 @@ async function fetchSheetData(forceRefresh = false): Promise<SheetCache> {
       };
       return cache;
     }
-    console.warn(
-      `[sheets] Sheets API read returned ${res.status}; attempting public CSV fallback.`
-    );
+    console.warn(`[sheets] Sheets API read returned ${res.status}.`);
   }
 
-  // 2. Fallback: read-only public CSV endpoint (useful for local dev before ADC/SA setup)
-  try {
-    const csvUrl = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(
-      tab
-    )}&headers=0`;
-    const res = await fetch(csvUrl, { cache: "no-store" });
-    if (res.ok) {
-      const text = await res.text();
-      const lines = text
-        .split(/\r?\n/)
-        .filter((line) => line.trim().length > 0);
-      const rawRows = lines.map(parseCsvLine);
-      const parsed = parseRowsToIndex(rawRows);
-      cache = {
-        fetchedAt: Date.now(),
-        headers: parsed.headers,
-        rows: parsed.rows,
-        source: "public-csv",
-      };
-      return cache;
+  // 2. Fallback: read-only public CSV endpoint (disabled in production unless explicitly opted in)
+  const allowPublicCsv =
+    process.env.NODE_ENV !== "production" ||
+    process.env.ALLOW_PUBLIC_SHEET_CSV === "true";
+
+  if (allowPublicCsv) {
+    try {
+      const csvUrl = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(
+        sheetId
+      )}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(tab)}&headers=0`;
+      const res = await fetch(csvUrl, { cache: "no-store" });
+      if (res.ok) {
+        const text = await res.text();
+        const rawRows = parseCsv(text);
+        const parsed = parseRowsToIndex(rawRows);
+        cache = {
+          fetchedAt: Date.now(),
+          headers: parsed.headers,
+          rows: parsed.rows,
+          source: "public-csv",
+        };
+        return cache;
+      }
+    } catch (err) {
+      console.warn("[sheets] Public CSV fallback failed:", err);
     }
-  } catch (err) {
-    console.warn("[sheets] Public CSV fallback failed:", err);
   }
 
   // 3. Offline graceful fallback
@@ -287,7 +346,7 @@ export async function getGuestByUuid(uuid?: string): Promise<GuestRecord> {
     isKnownGuest: false,
   };
 
-  if (!uuid) return genericFallback;
+  if (!uuid || !isValidGuestUuidParam(uuid)) return genericFallback;
 
   const data = await fetchSheetData();
   const target = normalizeUuid(uuid);
@@ -349,6 +408,10 @@ export async function recordGuestRsvp(
   }
 
   const sheetId = getSheetId();
+  if (!sheetId) {
+    throw new Error("GOOGLE_SHEET_ID environment variable is not configured.");
+  }
+
   const tab = getSheetTab();
   const data = await fetchSheetData(true);
   const headers = [...data.headers];
@@ -365,7 +428,7 @@ export async function recordGuestRsvp(
     const headerRange = encodeURIComponent(`'${tab}'!${startCol}1:${endCol}1`);
 
     const headerRes = await fetch(
-      `${SHEETS_API_BASE}/${sheetId}/values/${headerRange}?valueInputOption=USER_ENTERED`,
+      `${SHEETS_API_BASE}/${encodeURIComponent(sheetId)}/values/${headerRange}?valueInputOption=RAW`,
       {
         method: "PUT",
         headers: {
@@ -383,23 +446,50 @@ export async function recordGuestRsvp(
     }
   }
 
-  const timestamp = new Date().toISOString();
-  const rsvpValues = [
-    payload.attendance,
-    String(payload.attendingPax),
-    payload.attendingSession,
-    payload.message,
-    timestamp,
-  ];
-
   // Find existing guest row by UUID
-  const targetUuid = payload.uuid ? normalizeUuid(payload.uuid) : "";
+  const targetUuid =
+    payload.uuid && isValidGuestUuidParam(payload.uuid)
+      ? normalizeUuid(payload.uuid)
+      : "";
   const existing = targetUuid
     ? data.rows.find(
         (entry) =>
           entry.guest.uuid && normalizeUuid(entry.guest.uuid) === targetUuid
       )
     : undefined;
+
+  // Enforce server-side seat quota and allowed session constraints
+  const maxAllowedPax = existing ? Math.max(1, existing.guest.maxPax) : 4;
+  const safePax =
+    payload.attendance === "Attending"
+      ? Math.max(1, Math.min(maxAllowedPax, payload.attendingPax))
+      : 0;
+
+  let safeSession = ALLOWED_SESSIONS.has(payload.attendingSession)
+    ? payload.attendingSession
+    : "None";
+
+  if (payload.attendance === "Declined") {
+    safeSession = "None";
+  } else if (existing) {
+    if (existing.guest.invitedSessions === "akad") safeSession = "Akad Nikah";
+    else if (existing.guest.invitedSessions === "resepsi") safeSession = "Resepsi";
+    else if (safeSession === "None") safeSession = "Both";
+  } else if (safeSession === "None") {
+    safeSession = "Both";
+  }
+
+  const safeName = sanitizeSheetCell(payload.name, 120);
+  const safeMessage = sanitizeSheetCell(payload.message, 500);
+  const timestamp = new Date().toISOString();
+
+  const rsvpValues = [
+    payload.attendance,
+    String(safePax),
+    safeSession,
+    safeMessage,
+    timestamp,
+  ];
 
   if (existing) {
     const startCol = colIndexToLetter(statusCol);
@@ -409,7 +499,7 @@ export async function recordGuestRsvp(
     );
 
     const updateRes = await fetch(
-      `${SHEETS_API_BASE}/${sheetId}/values/${rowRange}?valueInputOption=USER_ENTERED`,
+      `${SHEETS_API_BASE}/${encodeURIComponent(sheetId)}/values/${rowRange}?valueInputOption=RAW`,
       {
         method: "PUT",
         headers: {
@@ -434,17 +524,17 @@ export async function recordGuestRsvp(
 
   // Forwarded / generic link fallback: append a new row so no RSVP is ever lost
   const newRow = new Array<string>(statusCol + RSVP_HEADERS.length).fill("");
-  newRow[1] = payload.name; // B: Name
+  newRow[1] = safeName; // B: Name
   newRow[3] = "Forwarded / Walk-in"; // D: Category
-  newRow[4] = payload.attendingSession; // E: Event
-  newRow[7] = String(payload.attendingPax); // H: Pax
+  newRow[4] = safeSession; // E: Event
+  newRow[7] = String(safePax); // H: Pax
   for (let i = 0; i < rsvpValues.length; i++) {
     newRow[statusCol + i] = rsvpValues[i];
   }
 
   const appendRange = encodeURIComponent(`'${tab}'!A1`);
   const appendRes = await fetch(
-    `${SHEETS_API_BASE}/${sheetId}/values/${appendRange}:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`,
+    `${SHEETS_API_BASE}/${encodeURIComponent(sheetId)}/values/${appendRange}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,
     {
       method: "POST",
       headers: {

@@ -27,6 +27,7 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   -webkit-text-size-adjust: 100%;
+  touch-action: manipulation;
 }
 
 /* Vivid pine-forest green with warm burnt-orange / amber corner blooms (matching Canva DAHcIFWa4eI) */
@@ -59,7 +60,7 @@ body {
   content: "";
   position: absolute;
   inset: 0;
-  background-image: url("/images/background/bg-green-texture.png");
+  background-image: url("/images/background/bg-green-texture.webp");
   background-size: cover;
   background-position: center;
   opacity: 0.16;
@@ -77,24 +78,44 @@ body {
   }
 }
 
-/* Mobile-tuned warm-tinted film grain overlay (clearly tactile without turning green/orange grey) */
+/* Mobile-tuned warm-tinted film grain overlay (2 octaves + GPU cached layer for smooth mobile fps) */
 .canva-grain-overlay {
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='gm'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.92' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='1.15 0 0 0 0.04  0 1.02 0 0 0.02  0 0 0.82 0 0  0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23gm)'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='gm'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.92' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='1.15 0 0 0 0.04  0 1.02 0 0 0.02  0 0 0.82 0 0  0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23gm)'/%3E%3C/svg%3E");
   background-size: 160px 160px;
   background-repeat: repeat;
   opacity: 0.28;
   mix-blend-mode: overlay;
+  transform: translateZ(0);
 }
 
 /* Desktop-tuned warm-tinted ultra-fine film grain overlay (crisp at 1080p/1440p/4K, zero grey washout) */
 @media (min-width: 768px) {
   .canva-grain-overlay {
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='gd'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.15' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='1.15 0 0 0 0.04  0 1.02 0 0 0.02  0 0 0.82 0 0  0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23gd)'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='gd'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.15' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='1.15 0 0 0 0.04  0 1.02 0 0 0.02  0 0 0.82 0 0  0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23gd)'/%3E%3C/svg%3E");
     background-size: 220px 220px;
     background-repeat: repeat;
     opacity: 0.24;
     mix-blend-mode: overlay;
   }
+}
+
+/* Pure GPU-composited slow rotation for crimson lily emblems */
+@keyframes slowLilySpin {
+  from {
+    transform: rotate(0deg) translateZ(0);
+  }
+  to {
+    transform: rotate(360deg) translateZ(0);
+  }
+}
+
+.lily-spin {
+  animation: slowLilySpin 75s linear infinite;
+  will-change: transform;
+}
+
+.lily-spin-paused {
+  animation-play-state: paused;
 }
 
 /* Barely-noticeable organic drifting dust motes */
@@ -154,8 +175,55 @@ body {
   line-height: 0.96;
 }
 
+.cover-lily-size {
+  max-height: 50dvh;
+}
+
+@media (max-height: 640px) {
+  .cover-lily-size {
+    max-height: max(120px, calc(100dvh - 340px));
+  }
+}
+
+/* Slide 4 crimson lily vertical positioning — keeps generous clearance below date header on tall phones (e.g. iPhone 16 Pro Max) */
+.event-details-lily-wrap {
+  align-items: flex-start;
+  padding-top: calc(env(safe-area-inset-top, 0px) + clamp(248px, 32.5dvh, 316px));
+}
+
+@media (min-width: 640px) {
+  .event-details-lily-wrap {
+    align-items: center;
+    padding-top: 0;
+  }
+}
+
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 768px) and (max-height: 767px) {
+  .canva-paper .gallery-photo-card {
+    width: clamp(140px, calc(36.4dvh - 22.4px), 280px) !important;
+  }
+}
+
+@media (max-width: 639px) and (max-height: 760px) {
+  .event-details-lily-wrap {
+    padding-top: calc(env(safe-area-inset-top, 0px) + clamp(246px, 34.5dvh, 268px));
+  }
+
+  .event-details-lily {
+    width: 140px;
+  }
+
+  .event-details-sessions {
+    gap: 1rem;
+  }
+
+  .event-details-venue {
+    margin-bottom: clamp(3rem, 8dvh, 4rem);
+  }
 }
 
 /* Modal / sheet internal scrollbars */
@@ -187,3 +255,4 @@ textarea {
     transition-duration: 0.01ms !important;
   }
 }
+

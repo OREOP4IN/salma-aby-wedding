@@ -1,7 +1,7 @@
 export type InvitedSessions = "both" | "akad" | "resepsi";
 export type Language = "id" | "en";
 export type CardFace = "couple" | "event";
-export type ActiveModal = "rsvp" | "venue" | "gift" | "wishes" | null;
+export type ActiveModal = "rsvp" | "venue" | "gift" | "wishes" | "checkin" | null;
 export type AttendanceStatus = "Attending" | "Declined" | "";
 
 export interface GuestRecord {
