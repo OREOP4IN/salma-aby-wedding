@@ -14,6 +14,7 @@ import { WishesModal } from "./modals/WishesModal";
 import { CheckInPassModal } from "./modals/CheckInPassModal";
 import { WeddingCountdown } from "./WeddingCountdown";
 import { WishesAndGiftsPage } from "./WishesAndGiftsPage";
+import { WeddingMusicPlayer } from "./WeddingMusicPlayer";
 import type {
   ActiveModal,
   GuestRecord,
@@ -173,7 +174,7 @@ export function SlideshowStage({
   initialWishes,
 }: SlideshowStageProps) {
   const [slideIndex, setSlideIndex] = useState(0);
-  const [lang, setLang] = useState<Language>("id");
+  const [lang, setLang] = useState<Language>("en");
   const [activeModal, setActiveModal] = useState<ActiveModal>(null);
   const [guest, setGuest] = useState<GuestRecord>(initialGuest);
   const [galleryState, setGalleryState] = useState<{
@@ -942,7 +943,9 @@ export function SlideshowStage({
                     <div className="event-details-sessions flex w-full translate-y-[clamp(42px,12.3vh,104px)] flex-col items-center gap-8 sm:translate-y-0 sm:grid sm:grid-cols-[1fr_clamp(64px,13vw,150px)_1fr] sm:gap-0">
                       <div className="flex flex-col items-center">
                         <h3 className="font-sans text-[clamp(0.78rem,3.8vw,1.38rem)] font-normal uppercase tracking-[0.12em] text-champagne-light drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)] sm:text-[clamp(0.95rem,2vw,1.38rem)] sm:tracking-[0.16em]">
-                          {event.sessions.akad.titleId}
+                          {lang === "id"
+                            ? event.sessions.akad.titleId
+                            : event.sessions.akad.titleEn}
                         </h3>
                         <p className="mt-1.5 whitespace-nowrap tabular-nums font-sans text-[clamp(0.82rem,1.55vw,1.1rem)] font-normal tracking-[0.1em] text-champagne-light/95 drop-shadow-[0_1px_5px_rgba(0,0,0,0.65)]">
                           {event.sessions.akad.time}
@@ -953,7 +956,9 @@ export function SlideshowStage({
 
                       <div className="flex flex-col items-center">
                         <h3 className="font-sans text-[clamp(0.78rem,3.8vw,1.38rem)] font-normal uppercase tracking-[0.12em] text-champagne-light drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)] sm:text-[clamp(0.95rem,2vw,1.38rem)] sm:tracking-[0.16em]">
-                          {event.sessions.resepsi.titleId}
+                          {lang === "id"
+                            ? event.sessions.resepsi.titleId
+                            : event.sessions.resepsi.titleEn}
                         </h3>
                         <p className="mt-1.5 whitespace-nowrap tabular-nums font-sans text-[clamp(0.82rem,1.55vw,1.1rem)] font-normal tracking-[0.1em] text-champagne-light/95 drop-shadow-[0_1px_5px_rgba(0,0,0,0.65)]">
                           {event.sessions.resepsi.time}
@@ -971,7 +976,9 @@ export function SlideshowStage({
                       />
                       <div className="flex flex-col items-center px-2">
                         <h3 className="whitespace-nowrap font-sans text-[clamp(1rem,2.2vw,1.48rem)] font-normal uppercase tracking-[0.18em] text-champagne-light drop-shadow-[0_2px_6px_rgba(0,0,0,0.7)]">
-                          {singleSession.titleId}
+                          {lang === "id"
+                            ? singleSession.titleId
+                            : singleSession.titleEn}
                         </h3>
                         <p className="mt-1.5 whitespace-nowrap tabular-nums font-sans text-[clamp(0.86rem,1.65vw,1.18rem)] font-normal tracking-[0.12em] text-champagne-light/95 drop-shadow-[0_1px_5px_rgba(0,0,0,0.7)]">
                           {singleSession.time}
@@ -1039,6 +1046,7 @@ export function SlideshowStage({
 
       {/* Bottom Controls: Subtle Slide Hint on Cover | ActionDock on Invitation Slides */}
       <footer className="relative z-30 mx-auto flex w-full max-w-[640px] flex-col items-center gap-2 pt-1">
+        <WeddingMusicPlayer lang={lang} />
         {slideIndex > 0 ? (
           <div className="flex w-full items-center justify-center gap-2">
             {/* Mobile Prev Button */}

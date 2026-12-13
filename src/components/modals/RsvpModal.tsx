@@ -282,11 +282,17 @@ export function RsvpModal({
                   )}
                   {(guest.invitedSessions === "both" ||
                     guest.invitedSessions === "akad") && (
-                    <option value="Akad Nikah">Akad Nikah (15.00–17.00)</option>
+                    <option value="Akad Nikah">
+                      {lang === "id" ? "Akad Nikah" : "Holy Matrimony"}
+                      {" (15.00–17.00)"}
+                    </option>
                   )}
                   {(guest.invitedSessions === "both" ||
                     guest.invitedSessions === "resepsi") && (
-                    <option value="Resepsi">Resepsi (19.00–21.00)</option>
+                    <option value="Resepsi">
+                      {lang === "id" ? "Resepsi" : "Wedding Reception"}
+                      {" (19.00–21.00)"}
+                    </option>
                   )}
                 </select>
               </div>
