@@ -48,10 +48,12 @@ export default async function GuestInvitationPage({ params }: GuestPageProps) {
     notFound();
   }
 
-  const [guest, wishes] = await Promise.all([
-    getGuestByUuid(uuid),
-    getSheetWishes(),
-  ]);
+  const guest = await getGuestByUuid(uuid);
+  if (!guest.isKnownGuest) {
+    notFound();
+  }
+
+  const wishes = await getSheetWishes();
 
   return <SlideshowStage initialGuest={guest} initialWishes={wishes} />;
 }

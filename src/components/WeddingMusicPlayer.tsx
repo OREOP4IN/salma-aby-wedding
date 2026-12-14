@@ -101,7 +101,7 @@ export function WeddingMusicPlayer({ lang }: WeddingMusicPlayerProps) {
         )}
       </button>
       {error && (
-        <p role="status" className="text-center text-[10px] text-champagne/75">
+        <p role="status" className="sr-only">
           {error}
         </p>
       )}

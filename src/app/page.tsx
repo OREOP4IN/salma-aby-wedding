@@ -1,5 +1,5 @@
 import React from "react";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { SlideshowStage } from "@/components/SlideshowStage";
 import {
   getGuestByUuid,
@@ -17,7 +17,11 @@ export default async function HomePage({ searchParams }: HomePageProps) {
   const params = await searchParams;
   const rawQuery = params.id ?? params.to;
   const queryUuid = Array.isArray(rawQuery) ? rawQuery[0] : rawQuery;
-  if (typeof queryUuid === "string" && isValidGuestUuidParam(queryUuid)) {
+  const hasGuestLink = params.id !== undefined || params.to !== undefined;
+  if (hasGuestLink) {
+    if (typeof queryUuid !== "string" || !isValidGuestUuidParam(queryUuid)) {
+      notFound();
+    }
     redirect(`/${encodeURIComponent(queryUuid.trim())}`);
   }
 
