@@ -1,11 +1,6 @@
 import React from "react";
 import { notFound, redirect } from "next/navigation";
-import { SlideshowStage } from "@/components/SlideshowStage";
-import {
-  getGuestByUuid,
-  getSheetWishes,
-  isValidGuestUuidParam,
-} from "@/lib/sheets";
+import { isValidGuestUuidParam } from "@/lib/sheets";
 
 export const dynamic = "force-dynamic";
 
@@ -25,10 +20,5 @@ export default async function HomePage({ searchParams }: HomePageProps) {
     redirect(`/${encodeURIComponent(queryUuid.trim())}`);
   }
 
-  const [fallbackGuest, wishes] = await Promise.all([
-    getGuestByUuid(),
-    getSheetWishes(),
-  ]);
-
-  return <SlideshowStage initialGuest={fallbackGuest} initialWishes={wishes} />;
+  notFound();
 }
