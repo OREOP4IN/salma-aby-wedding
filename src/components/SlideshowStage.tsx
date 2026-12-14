@@ -182,11 +182,7 @@ export function SlideshowStage({
     direction: 1 | -1;
   }>({ index: 0, direction: 1 });
   const [gallerySpread, setGallerySpread] = useState(70);
-  const [wishes, setWishes] = useState<WishNote[]>(
-    initialWishes && initialWishes.length > 0
-      ? initialWishes
-      : WEDDING_CONFIG.draftWishes
-  );
+  const [wishes, setWishes] = useState<WishNote[]>(initialWishes ?? []);
 
   const galleryIndex = galleryState.index;
   const galleryDirection = galleryState.direction;
@@ -693,7 +689,7 @@ export function SlideshowStage({
                   duration: prefersReducedMotion ? 0.15 : 0.9,
                   ease: GALLERY_EASE,
                 }}
-                className="pointer-events-none absolute -bottom-8 left-1/2 z-0 h-[min(40dvh,360px)] w-[min(54vw,360px)] object-contain object-bottom opacity-50 sm:h-[min(52dvh,420px)] sm:w-[min(88vw,420px)] sm:opacity-90 md:-bottom-60 md:h-[min(62dvh,560px)] md:w-[min(94vw,560px)] md:opacity-40"
+                className="pointer-events-none absolute -bottom-8 left-1/2 z-0 h-[min(45dvh,370px)] w-[min(73vw,339px)] object-contain object-bottom opacity-50 sm:h-[min(52dvh,420px)] sm:w-[min(88vw,420px)] sm:opacity-90 md:-bottom-60 md:h-[min(62dvh,560px)] md:w-[min(94vw,560px)] md:opacity-40"
               />
 
               <div className="relative z-10 mx-auto flex w-full max-w-[980px] flex-col gap-8 sm:gap-12">

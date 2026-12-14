@@ -10,7 +10,7 @@ import {
   Send,
 } from "lucide-react";
 import type { ActiveModal, Language } from "@/lib/types";
-import { COPY, WEDDING_CONFIG } from "@/lib/weddingConfig";
+import { COPY } from "@/lib/weddingConfig";
 
 interface ActionDockProps {
   lang: Language;
@@ -73,16 +73,10 @@ export function ActionDock({
         type="button"
         onClick={() => onOpenModal("gift")}
         aria-label={t.dockGift}
-        className="relative inline-flex min-h-[44px] min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-1.5 text-[11px] font-medium uppercase tracking-wider text-champagne/90 transition-colors hover:bg-champagne/10 hover:text-champagne-light sm:min-h-[46px] sm:flex-auto sm:px-3"
+        className="inline-flex min-h-[44px] min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-1.5 text-[11px] font-medium uppercase tracking-wider text-champagne/90 transition-colors hover:bg-champagne/10 hover:text-champagne-light sm:min-h-[46px] sm:flex-auto sm:px-3"
       >
         <Gift className="h-4 w-4 shrink-0" />
         <span className="hidden whitespace-nowrap sm:inline">{t.dockGift}</span>
-        {WEDDING_CONFIG.isDraftFeatures && (
-          <span
-            title={t.draftBadge}
-            className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-amber-300"
-          />
-        )}
       </button>
 
       {/* Wishes */}
@@ -90,18 +84,12 @@ export function ActionDock({
         type="button"
         onClick={() => onOpenModal("wishes")}
         aria-label={t.dockWishes}
-        className="relative inline-flex min-h-[44px] min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-1.5 text-[11px] font-medium uppercase tracking-wider text-champagne/90 transition-colors hover:bg-champagne/10 hover:text-champagne-light sm:min-h-[46px] sm:flex-auto sm:px-3"
+        className="inline-flex min-h-[44px] min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-1.5 text-[11px] font-medium uppercase tracking-wider text-champagne/90 transition-colors hover:bg-champagne/10 hover:text-champagne-light sm:min-h-[46px] sm:flex-auto sm:px-3"
       >
         <MessageSquareHeart className="h-4 w-4 shrink-0" />
         <span className="hidden whitespace-nowrap sm:inline">
           {t.dockWishes}
         </span>
-        {WEDDING_CONFIG.isDraftFeatures && (
-          <span
-            title={t.draftBadge}
-            className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-amber-300"
-          />
-        )}
       </button>
     </nav>
   );

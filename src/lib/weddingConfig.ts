@@ -1,7 +1,6 @@
-import type { InvitedSessions, Language, WishNote } from "./types";
+import type { InvitedSessions, Language } from "./types";
 
 export const WEDDING_CONFIG = {
-  isDraftFeatures: process.env.NEXT_PUBLIC_DRAFT_FEATURES !== "false",
   couple: {
     brideShort: "Salma",
     brideFirstRest: "ALMA",
@@ -76,26 +75,8 @@ export const WEDDING_CONFIG = {
       bank: "Bank Syariah Indonesia (BSI)",
       accountNumber: "7348399173",
       accountName: "Rayhan Aby Imtiyaz",
-    }
+    },
   ],
-  draftWishes: [
-    {
-      id: "seed-1",
-      name: "Nadia Putri",
-      attendance: "Attending",
-      message:
-        "Semoga Salma dan Aby selalu diberi kehangatan, kesabaran, dan kebahagiaan dalam perjalanan bersama.",
-      isDraftSeed: true,
-    },
-    {
-      id: "seed-2",
-      name: "Rizky Pratama",
-      attendance: "Attending",
-      message:
-        "Barakallahu lakuma wa baraka alaikuma. Semoga menjadi keluarga yang sakinah, mawaddah, warahmah.",
-      isDraftSeed: true,
-    },
-  ] satisfies WishNote[],
 };
 
 export const COPY: Record<
@@ -123,9 +104,6 @@ export const COPY: Record<
     dockGift: string;
     dockWishes: string;
     dockCheckIn: string;
-    draftBadge: string;
-    draftGiftNotice: string;
-    draftWishesNotice: string;
     rsvpTitle: string;
     rsvpReservedPrefix: string;
     rsvpSeatsWord: string;
@@ -189,11 +167,6 @@ export const COPY: Record<
     dockGift: "Hadiah",
     dockWishes: "Ucapan",
     dockCheckIn: "Check-in",
-    draftBadge: "DRAFT",
-    draftGiftNotice:
-      "Bagian hadiah digital masih berstatus draft. Nomor rekening dapat diperbarui sebelum undangan dibagikan.",
-    draftWishesNotice:
-      "Ucapan tamu saat ini masih berstatus draft (disimpan lokal hingga koneksi live selesai).",
     rsvpTitle: "Konfirmasi Kehadiran",
     rsvpReservedPrefix: "Kami menyediakan hingga",
     rsvpSeatsWord: "pax untuk Anda",
@@ -259,11 +232,6 @@ export const COPY: Record<
     dockGift: "Gift",
     dockWishes: "Wishes",
     dockCheckIn: "Check-in",
-    draftBadge: "DRAFT",
-    draftGiftNotice:
-      "Digital gift details are currently in draft mode. Account numbers can be finalized before sending invitations.",
-    draftWishesNotice:
-      "Guest wishes are currently in draft mode (stored locally until live sync is finalized).",
     rsvpTitle: "Kindly Reply",
     rsvpReservedPrefix: "We have reserved up to",
     rsvpSeatsWord: "seats in your honor",

@@ -1,10 +1,9 @@
 "use client";
 
 import React from "react";
-import { Info } from "lucide-react";
 import { ModalSheet } from "./ModalSheet";
 import type { Language, WishNote } from "@/lib/types";
-import { COPY, WEDDING_CONFIG } from "@/lib/weddingConfig";
+import { COPY } from "@/lib/weddingConfig";
 
 interface WishesModalProps {
   open: boolean;
@@ -21,16 +20,8 @@ export function WishesModal({ open, onClose, wishes, lang }: WishesModalProps) {
       open={open}
       onClose={onClose}
       title={t.wishesTitle}
-      draftBadge={WEDDING_CONFIG.isDraftFeatures ? t.draftBadge : undefined}
       closeLabel={t.close}
     >
-      {WEDDING_CONFIG.isDraftFeatures && (
-        <div className="mb-4 flex items-start gap-2.5 rounded-xl border border-amber-300/35 bg-amber-500/10 p-3 text-xs text-amber-100">
-          <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
-          <span>{t.draftWishesNotice}</span>
-        </div>
-      )}
-
       {wishes.length === 0 ? (
         <p className="py-6 text-center text-sm text-champagne-muted">
           {t.wishesEmpty}

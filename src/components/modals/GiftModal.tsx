@@ -36,16 +36,8 @@ export function GiftModal({ open, onClose, lang }: GiftModalProps) {
       open={open}
       onClose={onClose}
       title={t.giftTitle}
-      // draftBadge={WEDDING_CONFIG.isDraftFeatures ? t.draftBadge : undefined}
       closeLabel={t.close}
     >
-      {/* {WEDDING_CONFIG.isDraftFeatures && (
-        <div className="mb-4 flex items-start gap-2.5 rounded-xl border border-amber-300/35 bg-amber-500/10 p-3 text-xs text-amber-100">
-          <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
-          <span>{t.draftGiftNotice}</span>
-        </div>
-      )} */}
-
       <p className="mb-4 text-xs leading-relaxed text-champagne-muted">
         {t.giftLead}
       </p>

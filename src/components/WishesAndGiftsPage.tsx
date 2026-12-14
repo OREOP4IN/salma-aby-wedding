@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { Check, Copy, Info } from "lucide-react";
+import { Check, Copy } from "lucide-react";
 import type { Language, WishNote } from "@/lib/types";
 import { COPY, WEDDING_CONFIG } from "@/lib/weddingConfig";
 
@@ -76,13 +76,6 @@ export function WishesAndGiftsPage({
           <h2 className="mb-2 text-center font-display text-2xl text-champagne-light sm:text-3xl">
             {t.wishesTitle}
           </h2>
-
-          {WEDDING_CONFIG.isDraftFeatures && (
-            <div className="mb-3 flex items-start gap-2.5 rounded-xl border border-amber-300/35 bg-amber-500/10 p-3 text-xs text-amber-100">
-              <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
-              <span>{t.draftWishesNotice}</span>
-            </div>
-          )}
 
           <div
             ref={scrollAreaRef}

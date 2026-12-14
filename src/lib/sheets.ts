@@ -1,6 +1,6 @@
 import { GoogleAuth } from "google-auth-library";
 import type { AttendanceStatus, GuestRecord, WishNote } from "./types";
-import { parseInvitedSessions, WEDDING_CONFIG } from "./weddingConfig";
+import { parseInvitedSessions } from "./weddingConfig";
 
 const SHEETS_API_BASE = "https://sheets.googleapis.com/v4/spreadsheets";
 const DEFAULT_SHEET_TAB = "Guest List Master";
@@ -372,7 +372,7 @@ export async function getSheetWishes(): Promise<WishNote[]> {
     }))
     .reverse();
 
-  return liveWishes.length > 0 ? liveWishes : WEDDING_CONFIG.draftWishes;
+  return liveWishes;
 }
 
 export interface RsvpWritePayload {

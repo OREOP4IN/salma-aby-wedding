@@ -25,5 +25,4 @@ export interface WishNote {
   name: string;
   attendance: "Attending" | "Declined";
   message: string;
-  isDraftSeed?: boolean;
 }

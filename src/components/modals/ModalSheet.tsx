@@ -8,7 +8,6 @@ interface ModalSheetProps {
   open: boolean;
   onClose: () => void;
   title: string;
-  draftBadge?: string;
   closeLabel?: string;
   footer?: React.ReactNode;
   children: React.ReactNode;
@@ -18,7 +17,6 @@ export function ModalSheet({
   open,
   onClose,
   title,
-  draftBadge,
   closeLabel = "Close",
   footer,
   children,
@@ -65,11 +63,6 @@ export function ModalSheet({
                 <h2 className="font-display text-2xl font-normal tracking-wide text-champagne-light">
                   {title}
                 </h2>
-                {draftBadge && (
-                  <span className="rounded-full border border-amber-300/45 bg-amber-500/20 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-amber-200">
-                    {draftBadge}
-                  </span>
-                )}
               </div>
               <button
                 type="button"
