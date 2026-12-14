@@ -179,9 +179,9 @@ body {
   max-height: 50dvh;
 }
 
-@media (max-height: 640px) {
+@media (max-height: 760px) {
   .cover-lily-size {
-    max-height: max(120px, calc(100dvh - 340px));
+    max-height: max(120px, calc(100dvh - 400px));
   }
 }
 

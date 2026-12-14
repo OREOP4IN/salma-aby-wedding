@@ -505,7 +505,7 @@ export function SlideshowStage({
         <div className="relative flex items-center justify-between gap-3">
           <div className="min-w-0">
             {slideIndex === 0 ? (
-              <span className="font-sans tabular-nums absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-[clamp(0.85rem,1.4vw,1.05rem)] tracking-[0.22em] text-champagne/90">
+              <span className="font-sans tabular-nums absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-[clamp(0.85rem,1.4vw,1.05rem)] tracking-[0.22em] text-champagne/90 max-[380px]:left-0 max-[380px]:translate-x-0">
                 {event.dateDot}
               </span>
             ) : (
@@ -520,26 +520,29 @@ export function SlideshowStage({
             )}
           </div>
 
-          <div
-            role="group"
-            aria-label="Language"
-            className="inline-flex shrink-0 items-center rounded-full border border-champagne/25 bg-forest-deep/55 p-0.5 backdrop-blur-sm"
-          >
-            {(["id", "en"] as const).map((code) => (
-              <button
-                key={code}
-                type="button"
-                onClick={() => setLang(code)}
-                aria-pressed={lang === code}
-                className={`min-h-[32px] min-w-[34px] rounded-full px-2.5 text-[11px] font-medium uppercase tracking-wider transition-colors ${
-                  lang === code
-                    ? "bg-champagne text-forest-deep"
-                    : "text-champagne/80 hover:text-champagne-light"
-                }`}
-              >
-                {code}
-              </button>
-            ))}
+          <div className="flex shrink-0 items-center gap-2">
+            <WeddingMusicPlayer lang={lang} />
+            <div
+              role="group"
+              aria-label="Language"
+              className="inline-flex shrink-0 items-center rounded-full border border-champagne/25 bg-forest-deep/55 p-0.5 backdrop-blur-sm"
+            >
+              {(["id", "en"] as const).map((code) => (
+                <button
+                  key={code}
+                  type="button"
+                  onClick={() => setLang(code)}
+                  aria-pressed={lang === code}
+                  className={`min-h-[32px] min-w-[34px] rounded-full px-2.5 text-[11px] font-medium uppercase tracking-wider transition-colors ${
+                    lang === code
+                      ? "bg-champagne text-forest-deep"
+                      : "text-champagne/80 hover:text-champagne-light"
+                  }`}
+                >
+                  {code}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </header>
@@ -672,6 +675,26 @@ export function SlideshowStage({
               >
                 {event.dateDot}
               </span>
+
+              <motion.img
+                src="/images/photos/couple-cutout.png"
+                alt=""
+                aria-hidden="true"
+                initial={{
+                  x: "-50%",
+                  y: prefersReducedMotion ? 0 : "100%",
+                }}
+                animate={{ x: "-50%", y: 0 }}
+                exit={{
+                  x: "-50%",
+                  y: prefersReducedMotion ? 0 : "100%",
+                }}
+                transition={{
+                  duration: prefersReducedMotion ? 0.15 : 0.9,
+                  ease: GALLERY_EASE,
+                }}
+                className="pointer-events-none absolute -bottom-8 left-1/2 z-0 h-[min(40dvh,360px)] w-[min(54vw,360px)] object-contain object-bottom opacity-50 sm:h-[min(52dvh,420px)] sm:w-[min(88vw,420px)] sm:opacity-90 md:-bottom-60 md:h-[min(62dvh,560px)] md:w-[min(94vw,560px)] md:opacity-40"
+              />
 
               <div className="relative z-10 mx-auto flex w-full max-w-[980px] flex-col gap-8 sm:gap-12">
                 <div className="flex flex-col items-end text-right">
@@ -937,10 +960,10 @@ export function SlideshowStage({
               </div>
 
               {/* Middle Sessions — Locked to exact 50%/50% center of the crimson lily for ALL guest types (both, akad, resepsi) */}
-              <div className="pointer-events-none fixed inset-0 z-20 flex items-center justify-center px-4">
+              <div className="pointer-events-none relative z-20 flex w-full flex-1 items-center justify-center px-4 sm:fixed sm:inset-0 sm:w-auto sm:flex-none">
                 <div className="flex w-full max-w-[760px] items-center justify-center">
                   {isBoth ? (
-                    <div className="event-details-sessions flex w-full translate-y-[clamp(42px,12.3vh,104px)] flex-col items-center gap-8 sm:translate-y-0 sm:grid sm:grid-cols-[1fr_clamp(64px,13vw,150px)_1fr] sm:gap-0">
+                    <div className="event-details-sessions flex w-full flex-col items-center gap-8 sm:grid sm:grid-cols-[1fr_clamp(64px,13vw,150px)_1fr] sm:gap-0">
                       <div className="flex flex-col items-center">
                         <h3 className="font-sans text-[clamp(0.78rem,3.8vw,1.38rem)] font-normal uppercase tracking-[0.12em] text-champagne-light drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)] sm:text-[clamp(0.95rem,2vw,1.38rem)] sm:tracking-[0.16em]">
                           {lang === "id"
@@ -1046,7 +1069,6 @@ export function SlideshowStage({
 
       {/* Bottom Controls: Subtle Slide Hint on Cover | ActionDock on Invitation Slides */}
       <footer className="relative z-30 mx-auto flex w-full max-w-[640px] flex-col items-center gap-2 pt-1">
-        <WeddingMusicPlayer lang={lang} />
         {slideIndex > 0 ? (
           <div className="flex w-full items-center justify-center gap-2">
             {/* Mobile Prev Button */}

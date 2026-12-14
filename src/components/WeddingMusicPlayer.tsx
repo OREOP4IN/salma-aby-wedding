@@ -91,7 +91,7 @@ export function WeddingMusicPlayer({ lang }: WeddingMusicPlayerProps) {
               : "Play music"
         }
         aria-pressed={isPlaying}
-        className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-champagne/25 bg-[#1d2820]/88 px-4 text-[10px] font-medium uppercase tracking-[0.16em] text-champagne/90 shadow-md backdrop-blur-md transition-colors hover:bg-champagne/10 hover:text-champagne-light"
+        className="inline-flex h-10 w-10 items-center justify-center gap-0 rounded-full border border-champagne/25 bg-[#1d2820]/88 p-0 text-champagne/90 shadow-md backdrop-blur-md transition-colors hover:bg-champagne/10 hover:text-champagne-light"
       >
         <Music2 className="h-4 w-4" />
         {isPlaying ? (
@@ -99,15 +99,6 @@ export function WeddingMusicPlayer({ lang }: WeddingMusicPlayerProps) {
         ) : (
           <Play className="h-3.5 w-3.5" />
         )}
-        <span>
-          {isPlaying
-            ? isIndonesian
-              ? "Jeda musik"
-              : "Pause music"
-            : isIndonesian
-              ? "Putar musik"
-              : "Play music"}
-        </span>
       </button>
       {error && (
         <p role="status" className="text-center text-[10px] text-champagne/75">
